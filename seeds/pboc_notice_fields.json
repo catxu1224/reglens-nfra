@@ -17101,6 +17101,22 @@
     "publishing_source": "宁波市分行"
   },
   {
+    "notice_title": "中国人民银行三明市分行行政处罚决定信息公示表（明银罚决字〔2026〕5号）",
+    "branch": "福建省分行",
+    "source_row_no": "1",
+    "party_name": "泰宁县农村信用合作联社",
+    "decision_no": "明银罚决字〔2026〕5号",
+    "violation_text": "1.违反金融统计规定，未按规定报送统计报表；2.违反账户管理规定；3.违反收单业务管理规定；4.违反网络安全管理规定；5.违反反假货币业务管理规定；6.未按规定开展客户尽职调查；7.未按规定报告可疑交易。",
+    "penalty_text": "警告，并处罚款49.2万元",
+    "decision_authority": "中国人民银行三明市分行",
+    "decision_date": "2026年11月19日",
+    "disclosure_period": "三年",
+    "doc_id": "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508094/2026112318013654624/index.html",
+    "notice_url": "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508094/2026112318013654624/index.html",
+    "published_date": "2026-11-23",
+    "publishing_source": "福建省分行"
+  },
+  {
     "notice_title": "中国人民银行柳州市分行行政处罚决定信息公示表（柳银罚决字〔2026〕2号）",
     "branch": "广西壮族自治区分行",
     "source_row_no": "1",
@@ -17114,6 +17130,51 @@
     "notice_url": "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512962/2026112618112523426/index.html",
     "published_date": "2026-11-26",
     "publishing_source": "广西壮族自治区分行"
+  },
+  {
+    "notice_title": "中国人民银行宝鸡市分行行政处罚决定信息公示表（宝银罚决字〔2026〕3-5号）",
+    "branch": "陕西省分行",
+    "source_row_no": "1",
+    "party_name": "陕西千阳农村商业银行",
+    "decision_no": "宝银罚决字〔2026〕3号",
+    "violation_text": "违反存款准备金管理规定",
+    "penalty_text": "处人民币51696.64元罚款",
+    "decision_authority": "中国人民银行宝鸡市分行",
+    "decision_date": "2026年11月20日",
+    "doc_id": "https://xian.pbc.gov.cn/xian/129428/129449/129458/5518202/2026113017162726646/index.html",
+    "notice_url": "https://xian.pbc.gov.cn/xian/129428/129449/129458/5518202/2026113017162726646/index.html",
+    "published_date": "2026-11-30",
+    "publishing_source": "陕西省分行"
+  },
+  {
+    "notice_title": "中国人民银行宝鸡市分行行政处罚决定信息公示表（宝银罚决字〔2026〕3-5号）",
+    "branch": "陕西省分行",
+    "source_row_no": "2",
+    "party_name": "宝鸡市陈仓区农村信用合作联社",
+    "decision_no": "宝银罚决字〔2026〕4号",
+    "violation_text": "违反征信管理规定",
+    "penalty_text": "处人民币32.4万元罚款",
+    "decision_authority": "中国人民银行宝鸡市分行",
+    "decision_date": "2026年11月27日",
+    "doc_id": "https://xian.pbc.gov.cn/xian/129428/129449/129458/5518202/2026113017162726646/index.html",
+    "notice_url": "https://xian.pbc.gov.cn/xian/129428/129449/129458/5518202/2026113017162726646/index.html",
+    "published_date": "2026-11-30",
+    "publishing_source": "陕西省分行"
+  },
+  {
+    "notice_title": "中国人民银行宝鸡市分行行政处罚决定信息公示表（宝银罚决字〔2026〕3-5号）",
+    "branch": "陕西省分行",
+    "source_row_no": "3",
+    "party_name": "陕西嘉宏商贸文化传媒有限公司",
+    "decision_no": "宝银罚决字〔2026〕5号",
+    "violation_text": "违反人民币图样使用管理规定",
+    "penalty_text": "处人民币2000元罚款",
+    "decision_authority": "中国人民银行宝鸡市分行",
+    "decision_date": "2026年11月20日",
+    "doc_id": "https://xian.pbc.gov.cn/xian/129428/129449/129458/5518202/2026113017162726646/index.html",
+    "notice_url": "https://xian.pbc.gov.cn/xian/129428/129449/129458/5518202/2026113017162726646/index.html",
+    "published_date": "2026-11-30",
+    "publishing_source": "陕西省分行"
   },
   {
     "notice_title": "中国人民银行威海市分行行政处罚决定信息公示表（威银罚决字〔2026〕3号）",
@@ -17162,6 +17223,19 @@
     "notice_url": "https://jinan.pbc.gov.cn/jinan/120967/120985/120994/5487633/2026112316423960473/index.html",
     "published_date": "2026-11-23",
     "publishing_source": "山东省分行"
+  },
+  {
+    "notice_title": "中国人民银行江西省分行行政处罚信息公示表（赣银罚决字〔2026〕14号）",
+    "branch": "江西省分行",
+    "party_name": "中国工商银行股份有限公司江西省分行",
+    "decision_no": "赣银罚决字〔2026〕14号",
+    "violation_text": "违反金融统计相关规定。",
+    "penalty_text": "处罚款人民币50万元",
+    "decision_date": "2026年11月18日",
+    "doc_id": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
+    "notice_url": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
+    "published_date": "2026-11-27",
+    "publishing_source": "江西省分行"
   },
   {
     "notice_title": "中国人民银行贵州省分行行政处罚决定信息公示表（贵银处罚〔2026〕11号）",
@@ -17313,34 +17387,5 @@
     "notice_url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/5525119/2026112416323898431/index.html",
     "published_date": "2026-11-24",
     "publishing_source": "重庆市分行"
-  },
-  {
-    "notice_title": "中国人民银行三明市分行行政处罚决定信息公示表（明银罚决字〔2026〕5号）",
-    "branch": "福建省分行",
-    "source_row_no": "1",
-    "party_name": "泰宁县农村信用合作联社",
-    "decision_no": "明银罚决字〔2026〕5号",
-    "violation_text": "1.违反金融统计规定，未按规定报送统计报表；2.违反账户管理规定；3.违反收单业务管理规定；4.违反网络安全管理规定；5.违反反假货币业务管理规定；6.未按规定开展客户尽职调查；7.未按规定报告可疑交易。",
-    "penalty_text": "警告，并处罚款49.2万元",
-    "decision_authority": "中国人民银行三明市分行",
-    "decision_date": "2026年11月19日",
-    "disclosure_period": "三年",
-    "doc_id": "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508094/2026112318013654624/index.html",
-    "notice_url": "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508094/2026112318013654624/index.html",
-    "published_date": "2026-11-23",
-    "publishing_source": "福建省分行"
-  },
-  {
-    "notice_title": "中国人民银行江西省分行行政处罚信息公示表（赣银罚决字〔2026〕14号）",
-    "branch": "江西省分行",
-    "party_name": "中国工商银行股份有限公司江西省分行",
-    "decision_no": "赣银罚决字〔2026〕14号",
-    "violation_text": "违反金融统计相关规定。",
-    "penalty_text": "处罚款人民币50万元",
-    "decision_date": "2026年11月18日",
-    "doc_id": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
-    "notice_url": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
-    "published_date": "2026-11-27",
-    "publishing_source": "江西省分行"
   }
 ]
