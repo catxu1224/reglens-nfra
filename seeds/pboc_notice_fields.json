@@ -17225,19 +17225,6 @@
     "publishing_source": "山东省分行"
   },
   {
-    "notice_title": "中国人民银行江西省分行行政处罚信息公示表（赣银罚决字〔2026〕14号）",
-    "branch": "江西省分行",
-    "party_name": "中国工商银行股份有限公司江西省分行",
-    "decision_no": "赣银罚决字〔2026〕14号",
-    "violation_text": "违反金融统计相关规定。",
-    "penalty_text": "处罚款人民币50万元",
-    "decision_date": "2026年11月18日",
-    "doc_id": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
-    "notice_url": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
-    "published_date": "2026-11-27",
-    "publishing_source": "江西省分行"
-  },
-  {
     "notice_title": "中国人民银行贵州省分行行政处罚决定信息公示表（贵银处罚〔2026〕11号）",
     "branch": "贵州省分行",
     "source_row_no": "1",
@@ -17387,5 +17374,50 @@
     "notice_url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/5525119/2026112416323898431/index.html",
     "published_date": "2026-11-24",
     "publishing_source": "重庆市分行"
+  },
+  {
+    "notice_title": "中国人民银行江西省分行行政处罚信息公示表（赣银罚决字〔2026〕14号）",
+    "branch": "江西省分行",
+    "party_name": "中国工商银行股份有限公司江西省分行",
+    "decision_no": "赣银罚决字〔2026〕14号",
+    "violation_text": "违反金融统计相关规定。",
+    "penalty_text": "处罚款人民币50万元",
+    "decision_date": "2026年11月18日",
+    "doc_id": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
+    "notice_url": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501364/2026112710191440025/index.html",
+    "published_date": "2026-11-27",
+    "publishing_source": "江西省分行"
+  },
+  {
+    "notice_title": "中国人民银行济宁市分行行政处罚决定信息公示表（济宁银罚决字〔2026〕2号、3号）",
+    "branch": "山东省分行",
+    "source_row_no": "1.0",
+    "party_name": "山东梁山农村商业银行股份有限公司",
+    "decision_no": "济宁银罚决字〔2026〕2号",
+    "violation_text": "1.违反金融统计相关规定；2.违反账户管理规定；3.违反反假货币业务管理规定；4.违反信用信息相关管理规定；5.未按照规定报告可疑交易；6.为身份不明的客户提供服务、与其进行交易。",
+    "penalty_text": "警告、通报批评，罚款607000元",
+    "decision_authority": "中国人民银行济宁市分行",
+    "decision_date": "46349.0",
+    "disclosure_period": "三年",
+    "doc_id": "https://jinan.pbc.gov.cn/jinan/120967/120985/120994/5487636/2026120117270049194/index.html",
+    "notice_url": "https://jinan.pbc.gov.cn/jinan/120967/120985/120994/5487636/2026120117270049194/index.html",
+    "published_date": "2026-12-01",
+    "publishing_source": "山东省分行"
+  },
+  {
+    "notice_title": "中国人民银行济宁市分行行政处罚决定信息公示表（济宁银罚决字〔2026〕2号、3号）",
+    "branch": "山东省分行",
+    "source_row_no": "2.0",
+    "party_name": "林某（时任山东梁山农村商业银行股份有限公司信贷管理部副总经理）",
+    "decision_no": "济宁银罚决字〔2026〕3号",
+    "violation_text": "对山东梁山农村商业银行股份有限公司以下违法行为负有责任：违反信用信息相关管理规定。",
+    "penalty_text": "罚款10000元",
+    "decision_authority": "中国人民银行济宁市分行",
+    "decision_date": "46349.0",
+    "disclosure_period": "三年",
+    "doc_id": "https://jinan.pbc.gov.cn/jinan/120967/120985/120994/5487636/2026120117270049194/index.html",
+    "notice_url": "https://jinan.pbc.gov.cn/jinan/120967/120985/120994/5487636/2026120117270049194/index.html",
+    "published_date": "2026-12-01",
+    "publishing_source": "山东省分行"
   }
 ]
