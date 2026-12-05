@@ -1,6 +1,38 @@
 {
-  "pending": {},
-  "failures": {},
+  "pending": {
+    "1280605": {
+      "entry": [
+        4293,
+        {
+          "docId": 1280605,
+          "docSubtitle": "深圳金融监管局行政处罚信息公示表",
+          "publishDate": "2026-11-27 16:48:00",
+          "docSummary": null,
+          "docFileUrl": "/chinese/OFFICE/DOC/1280605.doc",
+          "generaltype": "0",
+          "pdfFileUrl": "/chinese/OFFICE/PDF/1280605.pdf",
+          "itemName": null,
+          "solicitFlag": null,
+          "docTitle": "深圳金融监管局行政处罚信息公示表",
+          "datafrom": null,
+          "docUuid": null,
+          "builddate": null,
+          "isTitleLink": "0",
+          "titleLink": null,
+          "itemId": null,
+          "itemUuid": null,
+          "rulesIsVaild": null
+        }
+      ]
+    }
+  },
+  "failures": {
+    "1280605": {
+      "error": "Duplicate keys inside notice",
+      "last_attempt": "2026-12-05",
+      "parser_version": "2026-12-05.1"
+    }
+  },
   "completed": {
     "1280993": {
       "published_date": "2026-12-01",
@@ -11,9 +43,304 @@
       "published_date": "2026-11-26",
       "rows": 1,
       "mirrors": []
+    },
+    "1281395": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281448": {
+      "published_date": "2026-12-04",
+      "rows": 3,
+      "mirrors": []
+    },
+    "1281397": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281414": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281272": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281211": {
+      "published_date": "2026-12-03",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281117": {
+      "published_date": "2026-12-02",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281071": {
+      "published_date": "2026-12-02",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281206": {
+      "published_date": "2026-12-02",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281018": {
+      "published_date": "2026-12-01",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1281017": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281002": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281000": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280998": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280880": {
+      "published_date": "2026-12-01",
+      "rows": 3,
+      "mirrors": []
+    },
+    "1280604": {
+      "published_date": "2026-11-30",
+      "rows": 3,
+      "mirrors": []
+    },
+    "1280774": {
+      "published_date": "2026-11-30",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280802": {
+      "published_date": "2026-11-30",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1280797": {
+      "published_date": "2026-11-30",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280796": {
+      "published_date": "2026-11-30",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1280848": {
+      "published_date": "2026-11-30",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1280791": {
+      "published_date": "2026-11-30",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280771": {
+      "published_date": "2026-11-30",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1280844": {
+      "published_date": "2026-11-30",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280436": {
+      "published_date": "2026-11-27",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280598": {
+      "published_date": "2026-11-27",
+      "rows": 8,
+      "mirrors": []
+    },
+    "1280615": {
+      "published_date": "2026-11-27",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280551": {
+      "published_date": "2026-11-27",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280138": {
+      "published_date": "2026-11-27",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280131": {
+      "published_date": "2026-11-27",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280456": {
+      "published_date": "2026-11-26",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280454": {
+      "published_date": "2026-11-26",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281148": {
+      "published_date": "2026-11-26",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1281146": {
+      "published_date": "2026-11-26",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1281145": {
+      "published_date": "2026-11-26",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1281143": {
+      "published_date": "2026-11-26",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1281141": {
+      "published_date": "2026-11-26",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1281426": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281425": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281352": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281172": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280991": {
+      "published_date": "2026-12-04",
+      "rows": 5,
+      "mirrors": []
+    },
+    "1281207": {
+      "published_date": "2026-12-03",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280896": {
+      "published_date": "2026-12-02",
+      "rows": 5,
+      "mirrors": []
+    },
+    "1281121": {
+      "published_date": "2026-12-02",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281059": {
+      "published_date": "2026-12-02",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281023": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281022": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281021": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281020": {
+      "published_date": "2026-12-01",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1280997": {
+      "published_date": "2026-12-01",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280799": {
+      "published_date": "2026-11-30",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280781": {
+      "published_date": "2026-11-30",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280882": {
+      "published_date": "2026-11-30",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280579": {
+      "published_date": "2026-11-27",
+      "rows": 6,
+      "mirrors": []
+    },
+    "1280450": {
+      "published_date": "2026-11-27",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1280628": {
+      "published_date": "2026-11-27",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1280334": {
+      "published_date": "2026-11-27",
+      "rows": 6,
+      "mirrors": []
+    },
+    "1280597": {
+      "published_date": "2026-11-27",
+      "rows": 9,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-05T17:18:59+08:00",
+  "updated_at": "2026-12-05T18:59:30+08:00",
   "retryablePending": 0
 }
