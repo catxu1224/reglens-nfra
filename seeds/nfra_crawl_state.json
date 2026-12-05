@@ -1,0 +1,19 @@
+{
+  "pending": {},
+  "failures": {},
+  "completed": {
+    "1280993": {
+      "published_date": "2026-12-01",
+      "rows": 10,
+      "mirrors": []
+    },
+    "1281149": {
+      "published_date": "2026-11-26",
+      "rows": 1,
+      "mirrors": []
+    }
+  },
+  "pause_reason": null,
+  "updated_at": "2026-12-05T17:18:59+08:00",
+  "retryablePending": 0
+}

@@ -212,91 +212,70 @@ def save_seed(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--since", default=None, help="Inclusive publication date, YYYY-MM-DD")
-    parser.add_argument("--until", default=None, help="Exclusive publication date, YYYY-MM-DD")
-    parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
-    today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
-    since = args.since or max(date.fromisoformat(NOTICE_DATE_START), today - timedelta(days=30)).isoformat()
-    until = args.until or (today + timedelta(days=1)).isoformat()
-    if not (NOTICE_DATE_START <= since < until):
-        raise ValueError("Invalid backfill range")
-    existing = load_seed(OUTPUT)
-    baseline = load_seed(BASELINE)
-    baseline_keys = {r["source_key"] for r in baseline}
-    notices = nfra_site.listing(since, until)
-    if not notices:
-        raise RuntimeError(f"No official notices in {since}..{until}; verify the site before treating this as complete")
-    generated: list[dict[str, str]] = []
-    issues: list[str] = []
-    source_count = 0
-    for notice_id, entry in notices.items():
+    from crawl_seed import replace_notice
+    import time
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--since');parser.add_argument('--until');parser.add_argument('--dry-run',action='store_true')
+    parser.add_argument('--resume-only',action='store_true');parser.add_argument('--refresh-existing',action='store_true')
+    parser.add_argument('--max-notices',type=int,default=60);parser.add_argument('--max-minutes',type=int,default=250)
+    args=parser.parse_args();today=datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    state_path=ROOT/'seeds/nfra_crawl_state.json'
+    state=json.loads(state_path.read_text()) if state_path.exists() else {'pending':{},'failures':{},'completed':{}}
+    if any(value.get('last_attempt')==today.isoformat() and ('403 Client Error' in value.get('error','') or '429 Client Error' in value.get('error','')) for value in state['failures'].values()):raise SystemExit('NFRA requests blocked today; retaining checkpoint')
+    state['pause_reason']=None
+    existing=load_seed(OUTPUT);baseline=load_seed(BASELINE)
+    baseline_keys={row['source_key'] for row in baseline};known={doc_id(row) for row in existing}
+    latest=max([NOTICE_DATE_START]+[row['发布时间'] for row in existing])
+    since=args.since or max(NOTICE_DATE_START,min(latest,(today-timedelta(days=30)).isoformat()))
+    until=args.until or (today+timedelta(days=1)).isoformat()
+    if not NOTICE_DATE_START<=since<until:raise ValueError('Invalid backfill range')
+    if not args.resume_only:
+        notices=nfra_site.listing(since,until)
+        for notice_id,entry in notices.items():
+            if notice_id not in known or notice_id in state['pending'] or args.refresh_existing:
+                state['pending'][notice_id]={'entry':entry}
+    def checkpoint():
+        if not args.dry_run:
+            state['updated_at']=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds')
+            temporary=state_path.with_suffix('.tmp');temporary.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n');temporary.replace(state_path)
+    checkpoint();start=time.monotonic();completed=0;attempted=0
+    for notice_id,task in list(state['pending'].items()):
+        if attempted>=args.max_notices or time.monotonic()-start>=args.max_minutes*60:break
+        # A changed parser retries old cached bodies before requesting the site again.
+        if state['failures'].get(notice_id,{}).get('last_attempt')==today.isoformat() and state['failures'][notice_id].get('parser_version')=='2026-12-05.1':continue
+        attempted+=1
         try:
-            source_rows, issue = nfra_site.parse(notice_id, entry, True)
-            if issue:
-                raise ValueError(json.dumps(issue, ensure_ascii=False))
-            if not source_rows:
-                raise ValueError("No penalty rows")
-            source_count += len(source_rows)
-            group = [raw_for(row) for row in source_rows]
-            known = []
-            for i, raw in enumerate(group):
-                if not is_person_subject(raw["被处罚单位（公司）"]):
-                    parsed = build_row(raw, group, i)
-                    company = parsed["被处罚单位（公司）"]
-                    if company != "未识别":
-                        known.append((company, parsed["被处罚单位（分行）"]))
-            for index, source in enumerate(source_rows):
-                for component, row in classify(source, group, index, known):
-                    key = hashlib.sha256(
-                        f"NFRA:{notice_id}:{source.get('source_row_no') or index + 1}:{component}".encode()
-                    ).hexdigest()
-                    generated.append({"source_key": key, "seed_row_number": "0", **row})
+            refresh=args.refresh_existing or state['failures'].get(notice_id,{}).get('parser_version')=='2026-12-05.1'
+            source_rows,issue=nfra_site.parse(notice_id,task['entry'],refresh)
+            if issue or not source_rows:raise ValueError(json.dumps(issue or {'error':'No penalty rows'},ensure_ascii=False))
+            group=[raw_for(row) for row in source_rows];known_units=[]
+            for i,raw in enumerate(group):
+                if not is_person_subject(raw['被处罚单位（公司）']):
+                    built=build_row(raw,group,i)
+                    if built['被处罚单位（公司）']!='未识别':known_units.append((built['被处罚单位（公司）'],built['被处罚单位（分行）']))
+            replacement=[];mirrors=[]
+            for index,source in enumerate(source_rows):
+                for component,row in classify(source,group,index,known_units):
+                    key=hashlib.sha256(f"NFRA:{notice_id}:{source.get('source_row_no') or index+1}:{component}".encode()).hexdigest()
+                    if key in baseline_keys:raise ValueError('Source key collides with baseline')
+                    if source.get('notice_format')=='service_notice':
+                        mirror=next((old for old in [*baseline,*existing] if old['处罚书url']!=source['notice_url'] and re.sub(r'\s+','',old['文号'])==re.sub(r'\s+','',row['文号']) and old['处罚对象']==row['处罚对象'] and re.split(r'[（(]',old['被处罚个人'],maxsplit=1)[0]==row['被处罚个人']),None)
+                        if mirror:mirrors.append(mirror['source_key']);continue
+                    replacement.append(dict(source_key=key,seed_row_number='0',**row))
+            url=source_rows[0]['notice_url']
+            merged=replace_notice(existing,replacement,url,len(baseline))
+            if not args.dry_run:save_seed(OUTPUT,merged)
+            existing=merged;state['pending'].pop(notice_id,None);state['failures'].pop(notice_id,None)
+            state['completed'][notice_id]={'published_date':task['entry'][1]['publishDate'][:10],'rows':len(replacement),'mirrors':mirrors}
+            completed+=1;checkpoint();print(json.dumps({'doc_id':notice_id,'rows':len(replacement),'seedRows':len(existing)},ensure_ascii=False),flush=True)
         except Exception as error:
-            issues.append(f"{notice_id}: {error}")
-            if "403" in str(error) or "429" in str(error) or len(issues) >= 5:
-                break
-    if issues:
-        raise RuntimeError("Unresolved official notices: " + "; ".join(issues))
-    new_keys = [r["source_key"] for r in generated]
-    if len(new_keys) != len(set(new_keys)) or any(key in baseline_keys for key in new_keys):
-        raise RuntimeError("Duplicate source key")
-    touched = set(notices)
-    merged = [r for r in existing if doc_id(r) not in touched]
-    old_by_key = {r["source_key"]: r for r in existing}
-    clock = datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")
-    for row in generated:
-        old = old_by_key.get(row["source_key"])
-        row["update_time"] = old["update_time"] if old and all(
-            old.get(k, "") == row.get(k, "") for k in BUSINESS if k != "update_time"
-        ) else clock
-        merged.append(row)
-    merged.sort(key=lambda r: (r["发布时间"], r["处罚书url"], r["source_key"]), reverse=True)
-    next_number = max([len(baseline), *(int(r["seed_row_number"]) for r in existing)])
-    for row in merged:
-        old = old_by_key.get(row["source_key"])
-        if old:
-            row["seed_row_number"] = old["seed_row_number"]
-        else:
-            next_number += 1
-            row["seed_row_number"] = str(next_number)
-    if any(r["发布时间"] < NOTICE_DATE_START for r in merged):
-        raise RuntimeError("Incremental seed contains a record before the baseline cutoff")
-    changed = sum(
-        r["source_key"] not in old_by_key or any(
-            old_by_key[r["source_key"]].get(k, "") != r.get(k, "") for k in BUSINESS
-        ) for r in generated
-    )
-    deleted = len([r for r in existing if doc_id(r) in touched and r["source_key"] not in new_keys])
-    counts = {field: Counter(r[field] for r in generated).get("未识别", 0)
-              for field in ("被处罚单位（公司）", "机构类型", "地区", "合规风险点", "处罚类型")}
-    print(json.dumps({"notices": len(notices), "sourceRows": source_count, "generatedRows": len(generated),
-                      "seedRows": len(merged), "changed": changed, "deleted": deleted,
-                      "unknown": counts}, ensure_ascii=False))
-    if not args.dry_run:
-        save_seed(OUTPUT, merged)
+            state['failures'][notice_id]={'error':str(error),'last_attempt':today.isoformat(),'parser_version':'2026-12-05.1'};checkpoint()
+            print('Unresolved '+notice_id+': '+str(error),flush=True)
+            if getattr(getattr(error,'response',None),'status_code',None) in (403,429) or '403 Client Error' in str(error) or '429 Client Error' in str(error):
+                state['pause_reason']='blocked';checkpoint();break
+    retryable=sum(not(key in state['failures'] and state['failures'][key].get('last_attempt')==today.isoformat()) for key in state['pending'])
+    state['retryablePending']=retryable;checkpoint()
+    print(json.dumps({'completed':completed,'seedRows':len(existing),'pending':len(state['pending']),'failures':len(state['failures']),'retryablePending':retryable},ensure_ascii=False),flush=True)
+    if state['failures']:raise SystemExit(2)
 
-
-if __name__ == "__main__":
-    main()
+if __name__=='__main__':main()

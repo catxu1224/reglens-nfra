@@ -1,43 +1,67 @@
 name: Update NFRA penalties
-
 on:
   schedule:
-    - cron: '0 1 * * *' # 09:00 Asia/Shanghai
+    - cron: '0 1 * * *'
   workflow_dispatch:
-
+    inputs:
+      mode:
+        type: choice
+        options: [daily, backfill]
+        default: daily
+      since:
+        description: Inclusive recovery publication date
+        type: string
+        required: false
 permissions:
   contents: write
-
+  actions: write
 concurrency:
   group: nfra-seed-update
   cancel-in-progress: false
-
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 360 # One-minute spacing also applies to attachment requests.
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: requirements-nfra.txt
       - run: python -m pip install -r requirements-nfra.txt
-      - run: python -m unittest discover -s tests -p 'test_nfra*.py'
-      - name: Install legacy Word converter
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer
-      - name: Refresh official notices
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - uses: actions/cache/restore@v4
+        with:
+          path: work/nfra_details
+          key: nfra-details-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nfra-details-
+      - name: Refresh official notices and checkpoint successes
+        id: crawl
+        continue-on-error: true
         env:
           PYTHONIOENCODING: utf-8
+          RECOVERY_SINCE: ${{ inputs.since }}
+          CRAWL_MODE: ${{ inputs.mode }}
         run: |
-          if [ "$(TZ=Asia/Shanghai date +%d)" = "01" ]; then
-            python scripts/nfra_incremental.py --since 2026-11-05
-          else
-            python scripts/nfra_incremental.py
+          args=(--max-notices 60 --max-minutes 250)
+          if [ "$CRAWL_MODE" = "backfill" ]; then args+=(--resume-only); fi
+          if [ -n "$RECOVERY_SINCE" ]; then args+=(--since "$RECOVERY_SINCE"); fi
+          if [ "$(TZ=Asia/Shanghai date +%d)" = "01" ] && [ "$CRAWL_MODE" != "backfill" ]; then
+            args+=(--since 2026-11-05 --refresh-existing)
           fi
+          python scripts/nfra_incremental.py "${args[@]}"
+      - name: Preserve recovered data and pending notices
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nfra-recovery-${{ github.run_id }}
+          path: |
+            seeds/nfra_penalties_incremental.csv
+            seeds/nfra_crawl_state.json
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -45,14 +69,34 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: node scripts/seed.mjs --check
-      - name: Publish changed seed
+      - name: Save downloaded notices
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: work/nfra_details
+          key: nfra-details-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish validated successes and checkpoint
         run: |
-          if git diff --quiet -- seeds/nfra_penalties_incremental.csv; then
-            echo "No NFRA changes."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add seeds/nfra_penalties_incremental.csv
-          git commit -m "data: update NFRA penalty seed"
-          git push
+          if [ -z "$(git status --porcelain -- seeds/nfra_penalties_incremental.csv seeds/nfra_crawl_state.json)" ]; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add seeds/nfra_penalties_incremental.csv seeds/nfra_crawl_state.json
+          git commit -m 'data: recover NFRA penalties and preserve unresolved notices'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Continue pending backfill
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python - <<'PYCONTINUE'
+          import json, subprocess
+          from pathlib import Path
+          path=Path('seeds/nfra_crawl_state.json')
+          state=json.loads(path.read_text()) if path.exists() else {}
+          if state.get('retryablePending',0)>0 and state.get('pause_reason')!='blocked':
+              subprocess.run(['gh','workflow','run','nfra-update.yml','--ref','main','-f','mode=backfill'],check=True)
+          PYCONTINUE
+      - name: Report unresolved notices after preserving successes
+        if: steps.crawl.outcome == 'failure'
+        run: exit 1

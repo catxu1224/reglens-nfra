@@ -66,9 +66,18 @@ def remove_mirrors(rows,existing,url):
         else:output.append(row)
     return output
 
+PARSER_VERSION='2026-12-05.1'
+
+def cached_file(url,suffix,task):
+    dates=[]
+    if task.get('refresh'):dates=[datetime.now(ZoneInfo('Asia/Shanghai')).date().isoformat()]
+    elif task.get('cache_date'):dates=[task['cache_date'],None]
+    else:dates=[None]
+    candidates=[CACHE/(hashlib.sha256((url+(':'+day if day else '')).encode()).hexdigest()+suffix) for day in dates]
+    return next((path for path in candidates if path.exists()),candidates[0])
+
 def parse_notice(client,task,old):
-    url=task['url'];cached=CACHE/(hashlib.sha256(url.encode()).hexdigest()+'.html')
-    if task.get('refresh'):cached=CACHE/(hashlib.sha256((url+':'+datetime.now(ZoneInfo('Asia/Shanghai')).date().isoformat()).encode()).hexdigest()+'.html')
+    url=task['url'];cached=cached_file(url,'.html',task)
     if cached.exists():body=cached.read_bytes()
     else:
         body=client.get(url);cached.write_bytes(body)
@@ -83,8 +92,7 @@ def parse_notice(client,task,old):
             extracted=[];errors=[]
             for link in sorted(set(variants),key=lambda u:{'.docx':0,'.doc':1,'.wps':2,'.rtf':3,'.xlsx':4,'.xls':5,'.pdf':6}[Path(urlparse(u).path).suffix.lower()]):
                 try:
-                    suffix=Path(urlparse(link).path).suffix.lower();version=link+(':'+datetime.now(ZoneInfo('Asia/Shanghai')).date().isoformat() if task.get('refresh') else '')
-                    file=CACHE/(hashlib.sha256(version.encode()).hexdigest()+suffix)
+                    suffix=Path(urlparse(link).path).suffix.lower();file=cached_file(link,suffix,task)
                     if not file.exists():file.write_bytes(client.get(link))
                     extracted=extract(tables(file.read_bytes(),suffix))
                     if extracted:break
@@ -95,6 +103,10 @@ def parse_notice(client,task,old):
             if not extracted:raise ValueError('Unparsed attachment '+str(variants)+str(errors))
             source.extend(extracted)
     if not source:raise ValueError('No readable penalty table; scanned image/PDF may need OCR')
+    return build_records(source,task,old)
+
+def build_records(source,task,old):
+    url=task['url']
     for row in source:row.update(doc_id=url,notice_url=url,published_date=task['day'],publishing_source=task['branch'])
     group=[raw_for(row) for row in source];known=[]
     for i,raw in enumerate(group):
@@ -117,95 +129,115 @@ def main():
     lock_path=ROOT/'work/pboc/branch-worker.lock';lock_path.parent.mkdir(parents=True,exist_ok=True)
     worker_lock=lock_path.open('a+')
     try:fcntl.flock(worker_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    except BlockingIOError:raise SystemExit('Another branch worker is already running')
-    parser=argparse.ArgumentParser();parser.add_argument('--max-requests',type=int,default=300);parser.add_argument('--max-minutes',type=int,default=320);parser.add_argument('--retry-failed',action='store_true');parser.add_argument('--refresh-days',type=int,default=7);args=parser.parse_args()
-    registry=json.loads(REGISTRY.read_text());state=json.loads(STATE.read_text()) if STATE.exists() else {'queue':[],'done':{},'listed':{},'failures':{},'discovery_seen':{}}
-    today=datetime.now(ZoneInfo('Asia/Shanghai')).date().isoformat()
-    if any(value.get('last_attempt')==today and re.search(r'(?:403|429) Client Error',value.get('error','')) for value in state['failures'].values()):
-        state['pause_reason']='blocked';atomic(STATE,state);raise SystemExit('A PBOC host blocked requests today; waiting for next daily attempt')
-    state['pause_reason']=None
-    queue=deque(sorted(state['queue'],key=lambda task:0 if task['kind']=='discover' and task.get('depth',0)>0 else 1));queued={(t['kind'],t['url']) for t in queue}
-    def enqueue(task,front=False):
-        key=(task['kind'],task['url'])
-        if key not in queued:
-            (queue.appendleft if front else queue.append)(task);queued.add(key)
-    for branch in registry['branches']:
-        if branch['directories']:
-            for directory in branch['directories']:
-                if state['listed'].get(directory)!=today:enqueue({'kind':'list','url':directory,'branch':branch['name'],'home':branch['home'],'daily':directory in state['listed']})
-        elif not any(t['branch']==branch['name'] for t in queue):enqueue({'kind':'discover','url':branch['home'],'branch':branch['name'],'home':branch['home'],'depth':0})
-    if args.retry_failed:
-        for value in state['failures'].values():
-            if value.get('last_attempt','')<today:enqueue(value['task'])
-    client=Client(60,args.max_requests,args.max_minutes*60);CACHE.mkdir(parents=True,exist_ok=True);seed=load_seed(SEED);audits=json.loads(AUDIT.read_text());by_key={r['source_key']:r for r in seed}
-    def checkpoint():
-        if client.clock.exists():state['requestClock']=json.loads(client.clock.read_text()).get('last',0)
-        state['coverage']={b['name']:{'directoryStatus':b['status'],'directories':b['directories'],'parsedNotices':sum(v['branch']==b['name'] for v in state['done'].values()),'pendingTasks':sum(t['branch']==b['name'] for t in queue),'failedTasks':sum(v['task']['branch']==b['name'] for v in state['failures'].values()),'historyComplete':b['status']=='verified' and not any(t['branch']==b['name'] for t in queue) and not any(v['task']['branch']==b['name'] for v in state['failures'].values())} for b in registry['branches']}
-        state['queue']=list(queue);state['updated_at']=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds')
-        atomic(STATE,state);atomic(REGISTRY,registry)
-    completed=0
-    while queue:
-        task=queue.popleft();queued.discard((task['kind'],task['url']));url=task['url']
-        try:
-            if task['kind']=='discover':
-                page=CACHE/(hashlib.sha256(('discovery:'+url).encode()).hexdigest()+'.html')
-                if not page.exists():page.write_bytes(client.get(url))
-                soup=BeautifulSoup(page.read_bytes(),'lxml');branch=next(b for b in registry['branches'] if b['home']==task['home']);penalties,nav=navigation(soup,url,urlparse(branch['home']).hostname)
-                penalties=[link for link in penalties if link not in state['failures']]
-                state['discovery_seen'][url]=True
-                if penalties:
-                    branch['directories']=sorted(set(branch['directories'])|set(penalties));branch['status']='discovered'
-                    queue=deque(t for t in queue if not(t['kind']=='discover' and t['home']==task['home']))
-                    queued={(t['kind'],t['url']) for t in queue}
-                    state['failures']={u:v for u,v in state['failures'].items() if not(v['task']['kind']=='discover' and v['task']['home']==task['home'])}
-                    for directory in penalties:enqueue(dict(kind='list',url=directory,branch=task['branch'],home=task['home'],daily=False),front=True)
-                elif task['depth']<2:
-                    added=0
-                    for link in nav[:6]:
-                        if link not in state['discovery_seen']:enqueue(dict(task,url=link,depth=task['depth']+1),front=True);added+=1
-                    if not added:raise ValueError('No punishment directory found; manual review required')
-                else:raise ValueError('Discovery depth exhausted; manual review required')
-            elif task['kind']=='list':
-                page=CACHE/(hashlib.sha256(('listing:'+today+':'+url).encode()).hexdigest()+'.html')
-                if not page.exists():page.write_bytes(client.get(url))
-                rows,next_url=listing(BeautifulSoup(page.read_bytes(),'lxml'),url);new=False
-                fingerprint=hashlib.sha256((urlparse(url).netloc+str(Path(urlparse(url).path).parent)+json.dumps(sorted(row['url'] for row in rows))).encode()).hexdigest()
-                previous=state.setdefault('pageFingerprints',{}).get(fingerprint)
-                if previous and previous['url']!=url and previous['day']==today:raise ValueError('Repeated pagination content: '+url)
-                state['pageFingerprints'][fingerprint]={'url':url,'day':today}
-                for entry in rows:
-                    if START<=entry['day']<=today:
-                        refresh=entry['day']>=(datetime.fromisoformat(today)-timedelta(days=args.refresh_days)).date().isoformat()
-                        if entry['url'] not in state['done'] or refresh:
-                            enqueue(dict(entry,kind='notice',branch=task['branch'],home=task['home'],refresh=refresh));new=True
-                state['listed'][url]=today
-                if next_url and state['listed'].get(next_url)!=today and max(r['day'] for r in rows)>=START and (not task.get('daily') or new):enqueue(dict(task,url=next_url))
-                for branch in registry['branches']:
-                    if branch['home']==task['home']:branch['status']='verified'
-            else:
-                rows,raw=parse_notice(client,task,by_key)
-                rows=remove_mirrors(rows,seed,url)
-                seed=[r for r in seed if r['处罚书url']!=url]+rows;seed.sort(key=lambda r:(r['发布时间'],r['source_key']),reverse=True)
-                number=max([0]+[int(r['seed_row_number']) for r in seed])
-                for row in seed:
-                    if row['seed_row_number']=='0':number+=1;row['seed_row_number']=str(number)
-                if len({r['source_key'] for r in seed})!=len(seed):raise ValueError('Duplicate seed key')
-                audits=[r for r in audits if r['notice_url']!=url]+raw
-                save_seed(SEED,seed);atomic(AUDIT,audits);by_key={r['source_key']:r for r in seed}
-                state['done'][url]={'branch':task['branch'],'date':task['day'],'rows':len(rows)};completed+=1
-            state['failures'].pop(url,None)
-            state['completedTasks']=state.get('completedTasks',0)+1
-            print(json.dumps({'kind':task['kind'],'url':url,'requests':client.count,'remaining':len(queue),'seedRows':len(seed)},ensure_ascii=False),flush=True)
-        except BudgetReached:
-            queue.appendleft(task);checkpoint();print('Paused at request/time budget; checkpoint saved',flush=True);break
-        except Exception as error:
-            state['failures'][url]={'task':task,'error':str(error),'last_attempt':today};print('FAILED '+url+': '+str(error),flush=True)
+    except BlockingIOError:
+        worker_lock.close();raise SystemExit('Another branch worker is already running')
+    try:
+        parser=argparse.ArgumentParser();parser.add_argument('--max-requests',type=int,default=300);parser.add_argument('--max-minutes',type=int,default=320);parser.add_argument('--retry-failed',action='store_true');parser.add_argument('--refresh-days',type=int,default=7);parser.add_argument('--cache-only',action='store_true');parser.add_argument('--cached-retries',action='store_true');parser.add_argument('--failures-first',action='store_true');parser.add_argument('--refresh-failed',action='store_true');args=parser.parse_args()
+        registry=json.loads(REGISTRY.read_text());state=json.loads(STATE.read_text()) if STATE.exists() else {'queue':[],'done':{},'listed':{},'failures':{},'discovery_seen':{}}
+        today=datetime.now(ZoneInfo('Asia/Shanghai')).date().isoformat()
+        if not args.cache_only and any(value.get('last_attempt')==today and re.search(r'(?:403|429) Client Error',value.get('error','')) for value in state['failures'].values()):
+            state['pause_reason']='blocked';atomic(STATE,state);raise SystemExit('A PBOC host blocked requests today; waiting for next daily attempt')
+        if not args.cache_only:state['pause_reason']=None
+        queue=deque(sorted(state['queue'],key=lambda task:0 if task['kind']=='discover' and task.get('depth',0)>0 else 1));queued={(t['kind'],t['url']) for t in queue}
+        def enqueue(task,front=False):
+            key=(task['kind'],task['url'])
+            if key in queued:
+                current=next(t for t in queue if (t['kind'],t['url'])==key)
+                current.update(task)
+                if front:queue.remove(current);queue.appendleft(current)
+                return
+            if key not in queued:
+                (queue.appendleft if front else queue.append)(task);queued.add(key)
+        for branch in registry['branches']:
+            if branch['directories']:
+                for directory in branch['directories']:
+                    if state['listed'].get(directory)!=today:enqueue({'kind':'list','url':directory,'branch':branch['name'],'home':branch['home'],'daily':directory in state['listed']})
+            elif not any(t['branch']==branch['name'] for t in queue):enqueue({'kind':'discover','url':branch['home'],'branch':branch['name'],'home':branch['home'],'depth':0})
+        if args.retry_failed:
+            failures=sorted(state['failures'].values(),key=lambda value:value['task'].get('day',''),reverse=True)
+            for value in reversed(failures) if args.failures_first else failures:
+                fresh=args.refresh_failed and value.get('last_fresh_attempt','')<today
+                if value.get('last_attempt','')<today or value.get('parser_version')!=PARSER_VERSION or fresh:
+                    task=dict(value['task'])
+                    if args.cached_retries:task.update(refresh=False,cache_date=value.get('last_attempt'))
+                    elif fresh:task.update(refresh=True,force_fresh=True)
+                    enqueue(task,front=args.failures_first)
+        client=Client(60,0 if args.cache_only else args.max_requests,args.max_minutes*60);CACHE.mkdir(parents=True,exist_ok=True);seed=load_seed(SEED);audits=json.loads(AUDIT.read_text());by_key={r['source_key']:r for r in seed};deferred=[]
+        def checkpoint():
+            if client.clock.exists():state['requestClock']=json.loads(client.clock.read_text()).get('last',0)
+            pending=list(queue)+deferred
+            state['coverage']={b['name']:{'directoryStatus':b['status'],'directories':b['directories'],'parsedNotices':sum(v['branch']==b['name'] for v in state['done'].values()),'pendingTasks':sum(t['branch']==b['name'] for t in pending),'failedTasks':sum(v['task']['branch']==b['name'] for v in state['failures'].values()),'historyComplete':b['status']=='verified' and not any(t['branch']==b['name'] for t in pending) and not any(v['task']['branch']==b['name'] for v in state['failures'].values())} for b in registry['branches']}
+            state['queue']=pending;state['updated_at']=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds')
+            atomic(STATE,state);atomic(REGISTRY,registry)
+        completed=0
+        while queue:
+            if client.deadline and time.monotonic()>=client.deadline:break
+            task=queue.popleft();queued.discard((task['kind'],task['url']));url=task['url']
+            try:
+                if task['kind']=='discover':
+                    page=CACHE/(hashlib.sha256(('discovery:'+url).encode()).hexdigest()+'.html')
+                    if not page.exists():page.write_bytes(client.get(url))
+                    soup=BeautifulSoup(page.read_bytes(),'lxml');branch=next(b for b in registry['branches'] if b['home']==task['home']);penalties,nav=navigation(soup,url,urlparse(branch['home']).hostname)
+                    penalties=[link for link in penalties if link not in state['failures']]
+                    state['discovery_seen'][url]=True
+                    if penalties:
+                        branch['directories']=sorted(set(branch['directories'])|set(penalties));branch['status']='discovered'
+                        queue=deque(t for t in queue if not(t['kind']=='discover' and t['home']==task['home']))
+                        queued={(t['kind'],t['url']) for t in queue}
+                        state['failures']={u:v for u,v in state['failures'].items() if not(v['task']['kind']=='discover' and v['task']['home']==task['home'])}
+                        for directory in penalties:enqueue(dict(kind='list',url=directory,branch=task['branch'],home=task['home'],daily=False),front=True)
+                    elif task['depth']<2:
+                        added=0
+                        for link in nav[:6]:
+                            if link not in state['discovery_seen']:enqueue(dict(task,url=link,depth=task['depth']+1),front=True);added+=1
+                        if not added:raise ValueError('No punishment directory found; manual review required')
+                    else:raise ValueError('Discovery depth exhausted; manual review required')
+                elif task['kind']=='list':
+                    page=CACHE/(hashlib.sha256(('listing:'+today+':'+url).encode()).hexdigest()+'.html')
+                    if not page.exists():page.write_bytes(client.get(url))
+                    rows,next_url=listing(BeautifulSoup(page.read_bytes(),'lxml'),url);new=False
+                    fingerprint=hashlib.sha256((urlparse(url).netloc+str(Path(urlparse(url).path).parent)+json.dumps(sorted(row['url'] for row in rows))).encode()).hexdigest()
+                    previous=state.setdefault('pageFingerprints',{}).get(fingerprint)
+                    if previous and previous['url']!=url and previous['day']==today:raise ValueError('Repeated pagination content: '+url)
+                    state['pageFingerprints'][fingerprint]={'url':url,'day':today}
+                    for entry in rows:
+                        if START<=entry['day']<=today:
+                            refresh=entry['day']>=(datetime.fromisoformat(today)-timedelta(days=args.refresh_days)).date().isoformat()
+                            if entry['url'] not in state['done'] or refresh:
+                                enqueue(dict(entry,kind='notice',branch=task['branch'],home=task['home'],refresh=refresh));new=True
+                    state['listed'][url]=today
+                    if next_url and state['listed'].get(next_url)!=today and max(r['day'] for r in rows)>=START and (not task.get('daily') or new):enqueue(dict(task,url=next_url))
+                    for branch in registry['branches']:
+                        if branch['home']==task['home']:branch['status']='verified'
+                else:
+                    rows,raw=parse_notice(client,task,by_key)
+                    rows=remove_mirrors(rows,seed,url)
+                    seed=[r for r in seed if r['处罚书url']!=url]+rows;seed.sort(key=lambda r:(r['发布时间'],r['source_key']),reverse=True)
+                    number=max([0]+[int(r['seed_row_number']) for r in seed])
+                    for row in seed:
+                        if row['seed_row_number']=='0':number+=1;row['seed_row_number']=str(number)
+                    if len({r['source_key'] for r in seed})!=len(seed):raise ValueError('Duplicate seed key')
+                    audits=[r for r in audits if r['notice_url']!=url]+raw
+                    save_seed(SEED,seed);atomic(AUDIT,audits);by_key={r['source_key']:r for r in seed}
+                    state['done'][url]={'branch':task['branch'],'date':task['day'],'rows':len(rows)};completed+=1
+                state['failures'].pop(url,None)
+                state['completedTasks']=state.get('completedTasks',0)+1
+                print(json.dumps({'kind':task['kind'],'url':url,'requests':client.count,'remaining':len(queue),'seedRows':len(seed)},ensure_ascii=False),flush=True)
+            except BudgetReached:
+                if args.cache_only:
+                    deferred.append(task);checkpoint();continue
+                queue.appendleft(task);checkpoint();print('Paused at request/time budget; checkpoint saved',flush=True);break
+            except Exception as error:
+                previous_failure=state['failures'].get(url,{})
+                state['failures'][url]={'task':task,'error':str(error),'last_attempt':today,'parser_version':PARSER_VERSION,'last_fresh_attempt':today if task.get('force_fresh') else previous_failure.get('last_fresh_attempt','')};print('FAILED '+url+': '+str(error),flush=True)
+                checkpoint()
+                if getattr(getattr(error,'response',None),'status_code',None) in (403,429):
+                    state['pause_reason']='blocked';checkpoint();print('Website blocked this batch; stopping without retry storm',flush=True);break
             checkpoint()
-            if getattr(getattr(error,'response',None),'status_code',None) in (403,429):
-                state['pause_reason']='blocked';checkpoint();print('Website blocked this batch; stopping without retry storm',flush=True);break
         checkpoint()
-    checkpoint()
-    print(json.dumps({'completedThisBatch':completed,'seedRows':len(seed),'pending':len(queue),'failures':len(state['failures']),'verifiedBranches':sum(b['status']=='verified' for b in registry['branches']),'totalBranches':len(registry['branches'])},ensure_ascii=False),flush=True)
-    if state['failures']:
-        raise SystemExit(2)
+        print(json.dumps({'completedThisBatch':completed,'seedRows':len(seed),'pending':len(queue)+len(deferred),'failures':len(state['failures']),'verifiedBranches':sum(b['status']=='verified' for b in registry['branches']),'totalBranches':len(registry['branches'])},ensure_ascii=False),flush=True)
+        if state['failures']:
+            raise SystemExit(2)
+    finally:
+        worker_lock.close()
 if __name__=='__main__':main()

@@ -25,12 +25,18 @@ next_request=0.0
 REQUEST_INTERVAL_SECONDS=60.0
 
 def request(url, **kwargs):
-    """Space all physical requests, including mirrors, retries and attachments."""
+    """Apply the one-minute gate to redirects as well as API and attachment requests."""
     global next_request
-    with rate_lock:
-        time.sleep(max(0,next_request-time.monotonic()))
-        next_request=time.monotonic()+REQUEST_INTERVAL_SECONDS
-    return http.get(url, **kwargs)
+    kwargs['allow_redirects']=False
+    for _ in range(6):
+        with rate_lock:
+            time.sleep(max(0,next_request-time.monotonic()))
+            next_request=time.monotonic()+REQUEST_INTERVAL_SECONDS
+        response=http.get(url,**kwargs)
+        if response.status_code in (301,302,303,307,308):
+            url=urljoin(url,response.headers['Location']);continue
+        return response
+    raise ValueError('Too many NFRA redirects')
 
 def get(path, **params):
     global next_request
@@ -95,9 +101,22 @@ def grid(table):
                 for b in range(min(width,100)): spans[i+a,j+b]=value
             j+=width
         yield [spans.get((i,k),"") for k in range(max((col for row,col in spans if row==i),default=-1)+1)]
+def headerless_rows(matrix):
+    # Verified official five-column layout: sequence, party, facts, sanction, authority.
+    cells=[[str(value or '').strip() for value in row] for row in matrix if any(row)]
+    if not cells or any(len(row)!=5 for row in cells):return []
+    if any(not re.fullmatch(r'\d+',row[0]) or not row[1] or not row[2] or not re.search(r'罚款|警告|没收|禁止|取消|责令|撤销|吊销',row[3]) or not re.search(r'监管|银保监|保监|银监',row[4]) for row in cells):return []
+    numbers=[int(row[0]) for row in cells]
+    if numbers!=sorted(set(numbers)):return []
+    return [dict(zip(['source_row_no','party_name','violation_text','penalty_text','decision_authority'],row)) for row in cells]
+
 def table_rows(tables):
     rows=[]
     for cells_list in tables:
+        cells_list=list(cells_list)
+        inferred=headerless_rows(cells_list)
+        if inferred:
+            rows.extend(inferred);continue
         cols=None
         vertical={}
         for cells in cells_list:
@@ -115,6 +134,21 @@ def table_rows(tables):
         if vertical.get("party_name") and vertical.get("penalty_text"): rows.append(vertical)
     return rows
 
+def service_notice(soup):
+    text=soup.get_text('\n',strip=True)
+    compact=re.sub(r'\s+','',text)
+    if '公告送达' not in compact or '行政处罚决定书' not in compact:return []
+    party=re.search(r'(?:^|\n)([\u4e00-\u9fff·]{2,30})[：:]',text)
+    facts=re.search(r'经查[，,](.*?)根据《',compact)
+    basis=re.search(r'根据(《.*?》.*?)的规定',compact)
+    decision=re.search(r'(?:我分局|我局|本分局|本局)决定对你(?:作出|给予)(.*?)的行政处罚',compact)
+    number=re.search(r'[（(]([^（）()]*?〔\d{4}〕[^（）()]*?号)[）)]',compact)
+    authorities=re.findall(r'([\u4e00-\u9fff]{2,20}金融监管(?:分局|局))\s*\n',text)
+    if not all((party,facts,basis,decision,number,authorities)):return []
+    return [{'source_row_no':'1','party_name':party[1],'violation_text':facts[1],'legal_basis':basis[1],
+             'penalty_text':decision[1],'decision_no':number[1],'decision_authority':authorities[-1],
+             'notice_format':'service_notice'}]
+
 def parse(docid, entry, refresh):
     item,r=entry
     path=cache/(docid+".json")
@@ -126,6 +160,7 @@ def parse(docid, entry, refresh):
     else: d=json.loads(path.read_text(encoding="utf-8"))
     soup=BeautifulSoup(d.get("docClob") or "","lxml")
     rows=table_rows(grid(table) for table in soup.find_all("table"))
+    if not rows:rows=service_notice(soup)
     links=set()
     for a in soup.select("a[href]"):
         href=a["href"]
