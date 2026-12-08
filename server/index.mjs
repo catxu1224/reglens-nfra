@@ -11,6 +11,8 @@ if (pool) {
     console.log(stdout.trim());
     const pbocImport = await promisify(execFile)(process.execPath, ['scripts/seed.mjs', '--regulator=pboc']);
     console.log('PBOC:', pbocImport.stdout.trim());
+    const safeImport = await promisify(execFile)(process.execPath, ['scripts/seed.mjs', '--regulator=safe']);
+    console.log('SAFE:', safeImport.stdout.trim());
   }
 }
 

@@ -5,15 +5,17 @@ import { parse } from 'csv-parse/sync';
 import { createPool, migrate } from '../server/db.mjs';
 
 const pboc = process.argv.includes('--regulator=pboc');
-const table = pboc ? 'pboc_penalties' : 'nfra_penalties';
+const safe = process.argv.includes('--regulator=safe');
+const standalone = pboc || safe;
+const table = safe ? 'safe_penalties' : pboc ? 'pboc_penalties' : 'nfra_penalties';
 const seedPaths = (process.env.SEED_FILE
   ? [process.env.SEED_FILE]
-  : pboc ? ['seeds/pboc_penalties.csv'] : ['seeds/nfra_penalties.csv', 'seeds/nfra_penalties_incremental.csv']
+  : safe ? ['seeds/safe_penalties.csv'] : pboc ? ['seeds/pboc_penalties.csv'] : ['seeds/nfra_penalties.csv', 'seeds/nfra_penalties_incremental.csv']
 ).map(path => resolve(path));
 const files = await Promise.all(seedPaths.map(path => readFile(path, 'utf8')));
 const rows = files.flatMap((text, index) => parse(text, { bom: true, columns: true, skip_empty_lines: true })
   .map(row => ({ ...row, _seed_origin: index === 0 ? 'snapshot' : 'incremental' })));
-const importName = process.env.SEED_FILE ? seedPaths[0] : pboc ? 'pboc' : 'default';
+const importName = process.env.SEED_FILE ? seedPaths[0] : safe ? 'safe' : pboc ? 'pboc' : 'default';
 const importHash = createHash('sha256').update(files.join('\n')).digest('hex');
 if (process.argv.includes('--require-complete')) {
   if (!pboc) throw new Error('--require-complete requires --regulator=pboc');
@@ -22,7 +24,6 @@ if (process.argv.includes('--require-complete')) {
     throw new Error('PBOC full-history manifest is incomplete or does not match this seed snapshot.');
   }
 }
-
 
 const headers = [
   '被处罚单位（公司）', '被处罚单位（分行）', '被处罚个人', '机构类型', '机构大类',
@@ -54,7 +55,7 @@ function valuesFor(row) {
     if (!(name in row)) throw new Error(`Seed is missing column ${name}.`);
   }
   if (!/^[a-f0-9]{64}$/.test(row.source_key)) throw new Error('Invalid source_key.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(row['发布时间'])) throw new Error('Invalid publication date.');
+  if (!(safe && row['发布时间'] === '') && !/^\d{4}-\d{2}-\d{2}$/.test(row['发布时间'])) throw new Error('Invalid publication date.');
   if (!['银行', '保险', '其他'].includes(row['机构大类'])) throw new Error('Invalid institution sector.');
   if (!['机构', '个人'].includes(row['处罚对象'])) throw new Error('Invalid penalty subject.');
   const contentHash = hash(JSON.stringify(headers.map(name => row[name])));
@@ -64,7 +65,7 @@ function valuesFor(row) {
     optional(row['机构类型']), row['机构大类'], optional(row['文号']), optional(row['地区']),
     optional(row['机关']), optional(row['违法违规事实']), optional(row['处罚决定']),
     row['处罚对象'], optional(row['处罚依据']), optional(row['处罚金额']),
-    amountYuan(row['处罚金额']), row['发布时间'], optional(row['合规风险点']),
+    amountYuan(row['处罚金额']), optional(row['发布时间']), optional(row['合规风险点']),
     optional(row['处罚类型']), optional(row['处罚案由']), optional(row['处罚机关']),
     optional(row['处罚书url']), optional(row.update_time), row._seed_origin,
   ];
@@ -125,7 +126,7 @@ try {
       const incrementalKeys = rows.filter(row => row._seed_origin === 'incremental').map(row => row.source_key);
       const removed = await client.query(
         `DELETE FROM ${table} WHERE seed_origin = $1 AND NOT (source_key = ANY($2::text[]))`,
-        [pboc ? 'snapshot' : 'incremental', pboc ? rows.map(row => row.source_key) : incrementalKeys]
+        [standalone ? 'snapshot' : 'incremental', standalone ? rows.map(row => row.source_key) : incrementalKeys]
       );
       deleted = removed.rowCount;
     }

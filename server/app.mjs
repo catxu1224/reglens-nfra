@@ -43,6 +43,8 @@ export const PENALTIES_QUERY = `
 
 export function createApp(pool) {
   const app = express();
+  let safeSeedRowsPromise;
+  const safeSeedRows = () => readFile(new URL('../seeds/safe_penalties.csv', import.meta.url), 'utf8').then(text => parse(text, { bom: true, columns: true, skip_empty_lines: true })).then(rows => rows.map(({ seed_row_number, ...row }) => row));
   let pbocSeedRowsPromise;
   const pbocSeedRows = () => pbocSeedRowsPromise ||= readFile(new URL('../seeds/pboc_penalties.csv', import.meta.url), 'utf8')
     .then(text => parse(text, { bom: true, columns: true, skip_empty_lines: true }))
@@ -89,6 +91,22 @@ export function createApp(pool) {
     }
   });
 
+  app.get('/api/safe/coverage', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const [state, registry, rows] = await Promise.all([
+        readFile(new URL('../seeds/safe_crawl_state.json', import.meta.url), 'utf8').then(JSON.parse),
+        readFile(new URL('../config/safe_branches.json', import.meta.url), 'utf8').then(JSON.parse), safeSeedRows(),
+      ]);
+      const coverage = state.coverage || {};
+      res.json({ rows: rows.length, expectedBranches: registry.expectedBranchCount,
+        verifiedBranches: Object.values(coverage).filter(v => v.status === 'verified').length,
+        pending: state.queue.length, failures: Object.keys(state.failures).length,
+        historicalCompleteness: 'unverified', start: '2024-01-01',
+        earliest: rows.map(r => r['发布时间']).sort()[0] || null,
+        years: Object.fromEntries(['2024','2025','2026'].map(year => [year, rows.filter(r => r['发布时间'].startsWith(year)).length])) });
+    } catch { res.status(503).json({ error: 'safe_coverage_unavailable' }); }
+  });
   let pbocNoticeFieldsPromise;
   app.get('/api/pboc/coverage', async (_req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -117,8 +135,8 @@ export function createApp(pool) {
 
   app.get('/api/penalties', async (req, res) => {
     const regulator = req.query.regulator || 'nfra';
-    if (!['nfra', 'pboc'].includes(regulator)) return res.status(400).json({ error: 'invalid_regulator' });
-    const selectedSeedRows = regulator === 'pboc' ? pbocSeedRows : seedRows;
+    if (!['nfra', 'pboc', 'safe'].includes(regulator)) return res.status(400).json({ error: 'invalid_regulator' });
+    const selectedSeedRows = regulator === 'safe' ? safeSeedRows : regulator === 'pboc' ? pbocSeedRows : seedRows;
     res.set('Cache-Control', 'no-store');
     if (!pool) {
       try {
@@ -130,7 +148,7 @@ export function createApp(pool) {
       }
     }
     try {
-      const { rows } = await pool.query(regulator === 'pboc' ? PENALTIES_QUERY.replace('FROM nfra_penalties', 'FROM pboc_penalties') : PENALTIES_QUERY);
+      const { rows } = await pool.query(regulator === 'safe' ? PENALTIES_QUERY.replace('FROM nfra_penalties', 'FROM safe_penalties') : regulator === 'pboc' ? PENALTIES_QUERY.replace('FROM nfra_penalties', 'FROM pboc_penalties') : PENALTIES_QUERY);
       res.json({ source: 'postgresql', count: rows.length, rows });
     } catch (error) {
       console.error('Penalty query failed:', error);

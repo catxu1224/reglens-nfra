@@ -9,7 +9,7 @@ const TAXONOMY={
 const FILTER_IDS={periodFilter:'published',institutionFilter:'institutionType',regionFilter:'region',penaltyTypeFilter:'type',riskFilter:'risk',causeFilter:'cause'};
 const filterState=Object.fromEntries(Object.keys(FILTER_IDS).map(id=>[id,new Set()]));
 const BANK_INSTITUTIONS=new Set('大型商业银行 股份制商业银行 城市商业银行 农村商业银行 农村信用联社 外资法人银行 外国银行分行 村镇银行 民营银行 政策性银行 多边开发银行'.split(' '));
-let activeSector=REGULATOR==='pboc'?'all':'bank';
+let activeSector=REGULATOR!=='nfra'?'all':'bank';
 function sectorForInstitution(type){return BANK_INSTITUTIONS.has(type)?'银行':type==='保险业金融机构'?'保险':'其他'}
 function sectorInstitutionOptions(){const label={bank:'银行',insurance:'保险',other:'其他'}[activeSector];return TAXONOMY.institutionType.filter(type=>activeSector==='all'||sectorForInstitution(type)===label)}
 function syncSectorButtons(){document.querySelectorAll('.sector-switch button').forEach(button=>{const active=button.dataset.sector===activeSector;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))})}
@@ -91,7 +91,7 @@ const renderMapBase=renderMap;
 renderMap=function(rows){renderMapBase(rows);const colors={'#f5c52a':'#c5d34b','#f28d19':'#f5c52a','#df3b32':'#ed5934','#29343a':'#bdc8c2'};document.querySelectorAll('#chinaMap .map-region path').forEach(path=>{const color=colors[path.getAttribute('fill')];if(color)path.setAttribute('fill',color)});const low=document.querySelector('#chinaMap .map-key span:first-child');if(low)low.innerHTML='<i></i>低风险'};
 document.addEventListener('click',e=>{if(!e.target.closest('.multi-filter'))document.querySelectorAll('.multi-filter.open').forEach(x=>{x.classList.remove('open');x.querySelector('.multi-trigger').setAttribute('aria-expanded','false')})});
 document.querySelectorAll('.sector-switch button').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.sector;if(next===activeSector)return;activeSector=next;filterState.institutionFilter.clear();syncSectorButtons();buildFilter('institutionFilter',sectorInstitutionOptions());apply()}));
-document.getElementById('resetBtn').addEventListener('click',()=>{Object.values(filterState).forEach(s=>s.clear());activeSector=REGULATOR==='pboc'?'all':'bank';syncSectorButtons();refreshFilters();document.getElementById('detailSearch').value='';apply()});
+document.getElementById('resetBtn').addEventListener('click',()=>{Object.values(filterState).forEach(s=>s.clear());activeSector=REGULATOR!=='nfra'?'all':'bank';syncSectorButtons();refreshFilters();document.getElementById('detailSearch').value='';apply()});
 window.getReglensReportState=()=>({
   rows:filtered.map(r=>({company:r.company,person:r.person,audience:r.audience,institutionType:r.institutionType,region:r.region,risk:r.risk,riskTokens:tokens(r.risk),amount:r.amount,published:r.published,decisionNo:r.decisionNo,violation:r.violation,decision:r.decision,legal:r.legal,url:r.url})),
   selectedMonths:[...filterState.periodFilter],

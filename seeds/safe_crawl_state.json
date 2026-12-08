@@ -1,0 +1,12 @@
+{
+  "queue": [],
+  "done": {},
+  "failures": {},
+  "listed": {},
+  "coverage": {},
+  "data_origin": "user_csv_replacement",
+  "inputRows": 469,
+  "seedRows": 453,
+  "historicalCompleteness": "unverified",
+  "scope": "User-provided six-batch snapshot; unknown dates retained, not inferred."
+}

@@ -1,0 +1,185 @@
+{
+  "branches": [
+    {
+      "slug": "beijing",
+      "directory": "https://www.safe.gov.cn/beijing/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "tianjin",
+      "directory": "https://www.safe.gov.cn/tianjin/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "hebei",
+      "directory": "https://www.safe.gov.cn/hebei/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "shanxi",
+      "directory": "https://www.safe.gov.cn/shanxi/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "neimenggu",
+      "directory": "https://www.safe.gov.cn/neimenggu/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "liaoning",
+      "directory": "https://www.safe.gov.cn/liaoning/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "jilin",
+      "directory": "https://www.safe.gov.cn/jilin/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "heilongjiang",
+      "directory": "https://www.safe.gov.cn/heilongjiang/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "shanghai",
+      "directory": "https://www.safe.gov.cn/shanghai/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "jiangsu",
+      "directory": "https://www.safe.gov.cn/jiangsu/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "zhejiang",
+      "directory": "https://www.safe.gov.cn/zhejiang/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "anhui",
+      "directory": "https://www.safe.gov.cn/anhui/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "fujian",
+      "directory": "https://www.safe.gov.cn/fujian/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "jiangxi",
+      "directory": "https://www.safe.gov.cn/jiangxi/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "shandong",
+      "directory": "https://www.safe.gov.cn/shandong/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "henan",
+      "directory": "https://www.safe.gov.cn/henan/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "hubei",
+      "directory": "https://www.safe.gov.cn/hubei/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "hunan",
+      "directory": "https://www.safe.gov.cn/hunan/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "guangdong",
+      "directory": "https://www.safe.gov.cn/guangdong/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "guangxi",
+      "directory": "https://www.safe.gov.cn/guangxi/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "hainan",
+      "directory": "https://www.safe.gov.cn/hainan/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "chongqing",
+      "directory": "https://www.safe.gov.cn/chongqing/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "sichuan",
+      "directory": "https://www.safe.gov.cn/sichuan/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "guizhou",
+      "directory": "https://www.safe.gov.cn/guizhou/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "yunnan",
+      "directory": "https://www.safe.gov.cn/yunnan/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "xizang",
+      "directory": "https://www.safe.gov.cn/xizang/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "shaanxi",
+      "directory": "https://www.safe.gov.cn/shaanxi/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "gansu",
+      "directory": "https://www.safe.gov.cn/gansu/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "qinghai",
+      "directory": "https://www.safe.gov.cn/qinghai/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "ningxia",
+      "directory": "https://www.safe.gov.cn/ningxia/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "xinjiang",
+      "directory": "https://www.safe.gov.cn/xinjiang/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "dalian",
+      "directory": "https://www.safe.gov.cn/dalian/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "ningbo",
+      "directory": "https://www.safe.gov.cn/ningbo/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "xiamen",
+      "directory": "https://www.safe.gov.cn/xiamen/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "qingdao",
+      "directory": "https://www.safe.gov.cn/qingdao/xzcfxxgs/index.html",
+      "status": "unverified"
+    },
+    {
+      "slug": "shenzhen",
+      "directory": "https://www.safe.gov.cn/shenzhen/xzcfxxgs/index.html",
+      "status": "unverified"
+    }
+  ],
+  "expectedBranchCount": 36
+}
