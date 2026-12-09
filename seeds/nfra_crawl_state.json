@@ -24,12 +24,42 @@
           "rulesIsVaild": null
         }
       ]
+    },
+    "1281822": {
+      "entry": [
+        4293,
+        {
+          "docId": 1281822,
+          "docSubtitle": "国家金融监督管理总局湖北监管局行政处罚事先告知书送达公告（刘坤）",
+          "publishDate": "2026-11-13 15:23:00",
+          "docSummary": null,
+          "docFileUrl": "/chinese/OFFICE/DOC/1281822.doc",
+          "generaltype": "0",
+          "pdfFileUrl": "/chinese/OFFICE/PDF/1281822.pdf",
+          "itemName": null,
+          "solicitFlag": null,
+          "docTitle": "国家金融监督管理总局湖北监管局\n行政处罚事先告知书送达公告",
+          "datafrom": null,
+          "docUuid": null,
+          "builddate": null,
+          "isTitleLink": "0",
+          "titleLink": null,
+          "itemId": null,
+          "itemUuid": null,
+          "rulesIsVaild": null
+        }
+      ]
     }
   },
   "failures": {
     "1280605": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-07",
+      "last_attempt": "2026-12-09",
+      "parser_version": "2026-12-05.1"
+    },
+    "1281822": {
+      "error": "{\"doc_id\": \"1281822\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf: No penalty table (scanned documents may require OCR)\"]}",
+      "last_attempt": "2026-12-09",
       "parser_version": "2026-12-05.1"
     }
   },
@@ -413,9 +443,74 @@
       "published_date": "2026-12-07",
       "rows": 1,
       "mirrors": []
+    },
+    "1282091": {
+      "published_date": "2026-12-09",
+      "rows": 6,
+      "mirrors": []
+    },
+    "1282080": {
+      "published_date": "2026-12-09",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282034": {
+      "published_date": "2026-12-09",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281449": {
+      "published_date": "2026-12-07",
+      "rows": 8,
+      "mirrors": []
+    },
+    "1281979": {
+      "published_date": "2026-12-04",
+      "rows": 5,
+      "mirrors": []
+    },
+    "1281978": {
+      "published_date": "2026-12-04",
+      "rows": 5,
+      "mirrors": []
+    },
+    "1281865": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281864": {
+      "published_date": "2026-12-04",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281747": {
+      "published_date": "2026-11-27",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281723": {
+      "published_date": "2026-11-20",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281914": {
+      "published_date": "2026-12-09",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281858": {
+      "published_date": "2026-12-08",
+      "rows": 3,
+      "mirrors": []
+    },
+    "1281916": {
+      "published_date": "2026-12-08",
+      "rows": 15,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-07T17:48:27+08:00",
+  "updated_at": "2026-12-09T20:52:50+08:00",
   "retryablePending": 0
 }
