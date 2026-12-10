@@ -49,17 +49,47 @@
           "rulesIsVaild": null
         }
       ]
+    },
+    "1282168": {
+      "entry": [
+        4293,
+        {
+          "docId": 1282168,
+          "docSubtitle": "国家金融监督管理总局河南监管局行政处罚信息公示表",
+          "publishDate": "2026-12-10 11:20:00",
+          "docSummary": null,
+          "docFileUrl": "/chinese/OFFICE/DOC/1282168.doc",
+          "generaltype": "0",
+          "pdfFileUrl": "/chinese/OFFICE/PDF/1282168.pdf",
+          "itemName": null,
+          "solicitFlag": null,
+          "docTitle": "国家金融监督管理总局河南监管局\n行政处罚信息公示表",
+          "datafrom": null,
+          "docUuid": null,
+          "builddate": null,
+          "isTitleLink": "0",
+          "titleLink": null,
+          "itemId": null,
+          "itemUuid": null,
+          "rulesIsVaild": null
+        }
+      ]
     }
   },
   "failures": {
     "1280605": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-09",
+      "last_attempt": "2026-12-10",
       "parser_version": "2026-12-05.1"
     },
     "1281822": {
       "error": "{\"doc_id\": \"1281822\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-09",
+      "last_attempt": "2026-12-10",
+      "parser_version": "2026-12-05.1"
+    },
+    "1282168": {
+      "error": "Duplicate keys inside notice",
+      "last_attempt": "2026-12-10",
       "parser_version": "2026-12-05.1"
     }
   },
@@ -508,9 +538,39 @@
       "published_date": "2026-12-08",
       "rows": 15,
       "mirrors": []
+    },
+    "1282093": {
+      "published_date": "2026-12-10",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282171": {
+      "published_date": "2026-12-10",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282082": {
+      "published_date": "2026-12-10",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282169": {
+      "published_date": "2026-12-10",
+      "rows": 3,
+      "mirrors": []
+    },
+    "1282289": {
+      "published_date": "2026-12-10",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1281677": {
+      "published_date": "2026-11-17",
+      "rows": 6,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-09T20:52:50+08:00",
+  "updated_at": "2026-12-10T23:30:17+08:00",
   "retryablePending": 0
 }
