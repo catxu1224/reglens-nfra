@@ -79,17 +79,17 @@
   "failures": {
     "1280605": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-10",
+      "last_attempt": "2026-12-12",
       "parser_version": "2026-12-05.1"
     },
     "1281822": {
       "error": "{\"doc_id\": \"1281822\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-10",
+      "last_attempt": "2026-12-12",
       "parser_version": "2026-12-05.1"
     },
     "1282168": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-10",
+      "last_attempt": "2026-12-12",
       "parser_version": "2026-12-05.1"
     }
   },
@@ -568,9 +568,54 @@
       "published_date": "2026-11-17",
       "rows": 6,
       "mirrors": []
+    },
+    "1282345": {
+      "published_date": "2026-12-11",
+      "rows": 6,
+      "mirrors": []
+    },
+    "1282551": {
+      "published_date": "2026-12-11",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282442": {
+      "published_date": "2026-12-11",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282438": {
+      "published_date": "2026-12-11",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282434": {
+      "published_date": "2026-12-11",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1281804": {
+      "published_date": "2026-12-11",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282361": {
+      "published_date": "2026-12-11",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1282312": {
+      "published_date": "2026-12-10",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282541": {
+      "published_date": "2026-12-11",
+      "rows": 1,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-10T23:30:17+08:00",
+  "updated_at": "2026-12-12T00:33:56+08:00",
   "retryablePending": 0
 }
