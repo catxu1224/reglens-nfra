@@ -79,17 +79,17 @@
   "failures": {
     "1280605": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-14",
+      "last_attempt": "2026-12-16",
       "parser_version": "2026-12-05.1"
     },
     "1281822": {
       "error": "{\"doc_id\": \"1281822\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-14",
+      "last_attempt": "2026-12-16",
       "parser_version": "2026-12-05.1"
     },
     "1282168": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-14",
+      "last_attempt": "2026-12-16",
       "parser_version": "2026-12-05.1"
     }
   },
@@ -623,9 +623,49 @@
       "published_date": "2026-12-10",
       "rows": 2,
       "mirrors": []
+    },
+    "1282888": {
+      "published_date": "2026-12-15",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1282833": {
+      "published_date": "2026-12-15",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282782": {
+      "published_date": "2026-12-15",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282778": {
+      "published_date": "2026-12-15",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1282775": {
+      "published_date": "2026-12-15",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1282772": {
+      "published_date": "2026-12-09",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1282770": {
+      "published_date": "2026-12-08",
+      "rows": 5,
+      "mirrors": []
+    },
+    "1282511": {
+      "published_date": "2026-12-15",
+      "rows": 2,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-14T23:36:27+08:00",
+  "updated_at": "2026-12-16T04:29:49+08:00",
   "retryablePending": 0
 }
