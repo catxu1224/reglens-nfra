@@ -1,13 +1,5 @@
 {
-  "queue": [
-    {
-      "kind": "list",
-      "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-7.html",
-      "branch": "重庆市分行",
-      "home": "https://chongqing.pbc.gov.cn/",
-      "daily": true
-    }
-  ],
+  "queue": [],
   "done": {
     "https://shanghai.pbc.gov.cn/fzhshanghai/113577/114832/114918/2026090417031062884/index.html": {
       "branch": "上海市分行",
@@ -6232,8 +6224,8 @@
     "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-5.html": "2026-12-17",
     "https://guiyang.pbc.gov.cn/guiyang/113288/113306/113313/896d726d-2.html": "2026-12-04",
     "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-6.html": "2026-12-17",
-    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-7.html": "2026-12-16",
-    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/df5c1c03-2.html": "2026-12-16",
+    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-7.html": "2026-12-17",
+    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/df5c1c03-2.html": "2026-12-17",
     "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/16331-5.html": "2026-12-17"
   },
   "failures": {
@@ -6959,9 +6951,9 @@
         "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/index.html"
       ],
       "parsedNotices": 77,
-      "pendingTasks": 1,
+      "pendingTasks": 0,
       "failedTasks": 0,
-      "historyComplete": false
+      "historyComplete": true
     },
     "四川省分行": {
       "directoryStatus": "verified",
@@ -7104,9 +7096,9 @@
       "historyComplete": true
     }
   },
-  "updated_at": "2026-12-17T18:30:03+08:00",
+  "updated_at": "2026-12-17T18:31:59+08:00",
   "pause_reason": null,
-  "requestClock": 1797503398.912942,
+  "requestClock": 1797503518.913487,
   "pageFingerprints": {
     "77eafe10a2f9cd308f28d42fafb25556ac363d485149dfecae527603e7754ff5": {
       "url": "https://shenyang.pbc.gov.cn/shenyfh/108074/108127/108208/9b97ac7e-2.html",
@@ -8366,11 +8358,11 @@
     },
     "974a1d3fce41e1a1ef375cc9f4f7da246434bd7defcfa1f079b2e8635855b4b6": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-7.html",
-      "day": "2026-12-16"
+      "day": "2026-12-17"
     },
     "dd37be529ded7ce708beea9e3588bce62e4e6c815be9d03809caaebebd0863a4": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/df5c1c03-2.html",
-      "day": "2026-12-16"
+      "day": "2026-12-17"
     },
     "24ec795d95a0f68f6e5757b7c506d95e9d153f8bb0cf83172ad977a7bd19bf8d": {
       "url": "https://changchun.pbc.gov.cn/changchun/124680/124698/124705/index.html",
@@ -8609,5 +8601,5 @@
       "day": "2026-12-17"
     }
   },
-  "completedTasks": 4262
+  "completedTasks": 4266
 }
