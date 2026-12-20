@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型设置｜Reg 系列</title>
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/reg-series.css?v=3">
+</head>
+<body class="reg-landing">
+  <header class="reg-header">
+    <div class="reg-header-inner">
+      <a class="reg-brand" href="/"><span class="reg-brand-mark">Reg<span>.</span></span><span class="reg-brand-label">系列产品</span></a>
+      <nav class="reg-nav" aria-label="系列产品导航">
+        <a href="/">首页</a>
+        <a href="/reglens">RegLens</a>
+        <a href="/regwiki">RegWiki</a>
+        <a href="/reginsight">RegInsight</a>
+        <a class="reg-model-nav" href="/settings/model" aria-current="page">模型设置</a>
+      </nav>
+    </div>
+  </header>
+  <main class="reg-wrap model-settings">
+    <header>
+      <h1>模型设置</h1>
+      <p>保存后，RegLens 智能报告、RegWiki 知识问答和 RegInsight 外规内化共用此配置。</p>
+    </header>
+    <form id="modelProfileForm" class="panel model-profile-form" autocomplete="off">
+      <label>模型服务商
+        <select name="provider"><option value="deepseek">DeepSeek</option><option value="qwen">千问（阿里云百炼）</option></select>
+      </label>
+      <label id="modelRegion" hidden>API Key 地域
+        <select name="region"><option value="beijing">中国内地（北京）</option><option value="singapore">新加坡</option><option value="us">美国</option></select>
+      </label>
+      <label>模型名称
+        <input name="model" value="deepseek-flash" required maxlength="80" pattern="[A-Za-z0-9._:\-]{2,80}" spellcheck="false">
+      </label>
+      <div>
+        <label>API Key
+          <input name="apiKey" type="password" minlength="8" maxlength="300" autocomplete="new-password" spellcheck="false" required aria-describedby="modelKeyHint">
+        </label>
+        <small id="modelKeyHint">请输入所选服务商的 API Key。</small>
+      </div>
+      <label id="modelSemantic" class="model-settings-check" hidden><input type="checkbox" name="semantic" checked> 为制度检索启用千问语义重排</label>
+      <p class="model-settings-note">API Key 加密保存在服务端。此设置关联当前浏览器，换浏览器或清除站点数据后需重新配置。</p>
+      <div class="model-settings-actions">
+        <button type="submit" disabled>保存配置</button>
+        <button id="removeModelProfile" type="button" class="subtle" hidden>清除配置</button>
+        <a id="returnToProduct" hidden>返回产品</a>
+      </div>
+      <p id="modelProfileStatus" role="status">正在读取配置…</p>
+    </form>
+  </main>
+  <script type="module" src="/model-settings.js?v=2"></script>
+</body>
+</html>

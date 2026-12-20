@@ -13,7 +13,7 @@ try{
  page.on('pageerror',error=>errors.push(error.message));
  await page.route('**/api/report-insights',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({analysis:{summary:'PBOC测试报告',recommendations:[],legalNotes:[]}})}));
  const base=`http://127.0.0.1:${server.address().port}`;
- await page.goto(base+'/?regulator=pboc');
+ await page.goto(base+'/reglens?regulator=pboc');
  await page.waitForFunction(count=>typeof records!=='undefined'&&records.length===count,expected);
  assert.equal(await page.locator('#kpiRecords').innerText(),String(expected));
  assert(await page.locator('h1').innerText().then(t=>t.includes('人民银行')));

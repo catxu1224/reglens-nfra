@@ -11,7 +11,7 @@ npm ci
 npm start
 ```
 
-打开 <http://localhost:4173>。若要连接 PostgreSQL，在启动前设置 `DATABASE_URL`：
+打开 <http://localhost:4173> 查看 Reg 系列首页。顶部导航可进入 RegLens 处罚分析工作台（`/reglens`）、RegWiki 监管报送知识工作台（`/regwiki`）和 RegInsight 外规内化工作台（`/reginsight`）。若要连接 PostgreSQL，在启动前设置 `DATABASE_URL`：
 
 ```powershell
 $env:DATABASE_URL = 'postgresql://user:password@localhost:5432/reglens'
@@ -28,6 +28,14 @@ npm start
 - `seeds/nfra_penalties_incremental.csv` 保存官网 2026-11-05 起的增量记录；首次补录至 2026-11-12，27 篇公告对应 121 条机构或个人记录。与历史快照合计 22,175 条。
 - `npm run db:seed -- --check` 验证两份种子文件；`npm run db:seed` 分批导入。增量记录以官网公告 ID、表格序号和处罚对象类型生成稳定键；更新时按键覆盖，并清理已从增量种子撤回的记录。`nfra_seed_imports` 记录版本校验和，未变化时跳过导入。
 - 如果本地源 CSV 更新，执行 `npm run seed:build` 可重新生成种子文件。唯一键由业务字段内容及同内容记录的出现序号生成；重新分类或修正原文会得到新键，需要在增量采集流程中使用更稳定的来源记录 ID 处理更正。
+
+## 系列共享知识库
+
+三个工作台通过同一个 Express 服务访问共享知识库和处罚数据。配置 `DATABASE_URL` 后，制度、报表、指标、术语和知识关系存放在同一个 PostgreSQL 数据库中的 `reg_knowledge_nodes`、`reg_knowledge_edges`，处罚继续使用 `nfra_penalties`。启动会执行数据库迁移和种子导入。关闭自动导入时，运行 `npm run db:seed` 可补录资料。无数据库时，三个产品共用本地种子快照。
+
+- `seeds/reg-knowledge.json` 来自旧版 BankLens 的公开知识类快照，保留记录 ID 和明确的来源关系，并带入已标明用途的报表与质量示例。处罚库统一使用 RegLens 已有的数据。制度版本目前主要是摘要和来源，完整正文及报表字段需补充。
+- `GET /api/knowledge` 提供知识目录，`GET /api/knowledge/graph/:id` 返回一个节点及其直接关系，`GET /api/knowledge/penalties?q=关键词` 查询相关处罚。制度和罚单通过处罚依据里的完整书名匹配，未收录制度保留罚单原文。关联表示罚单引用。图谱不会根据主题相似度推断法规适用。
+- RegWiki 可按文号、报表或指标搜索，查看制度依据、报表版本、指标释疑和研究资料。处罚查询结果链接到 RegLens 明细。RegInsight 引用同一制度和处罚关系，可手工录入条款对标、差距、责任和整改计划，再导出 JSON 清单。清单在当前页面内编辑，导出前不会写入共享数据库。
 
 ## 官网增量更新
 
@@ -48,12 +56,9 @@ npm run db:seed -- --check
 
 ## Railway 部署
 
-1. 从 GitHub 仓库 `catxu1224/reglens-nfra` 拉取最新 `main` 部署应用；根目录 `Dockerfile` 会安装 Node 依赖并运行 `npm start`。
-2. 在同一 Railway 项目中添加 PostgreSQL 服务。在应用服务的 Variables 中设置 `DATABASE_URL=${{Postgres.DATABASE_URL}}`；若数据库服务名称不是 `Postgres`，将引用中的名称改为实际服务名。确认 `SEED_ON_START` 未设置为 `0`，也可显式设为 `1`。不要把生产连接串提交到 GitHub。
-3. 部署启动时先执行 `migrations/001_create_nfra_penalties.sql`、`002_track_seed_import.sql`，再导入历史和增量两份种子文件。第一次导入约 22,175 条；后续部署只在种子校验和变化时写库。用 `/api/health` 确认数据库连接状态为 `ok`，再用 `/api/penalties` 确认 `source` 为 `postgresql` 且 `count` 至少为 22,175。
-4. GitHub 定时任务提交新的增量种子后，重新部署最新提交即可同步生产库；若应用已开启 GitHub 自动部署，部署会自动发生。数据库里的非种子记录不会被增量导入删除。
+生产服务继续使用现有 Railway PostgreSQL 和原 `DATABASE_URL`。Docker 生产模式默认只执行数据库结构迁移，不在启动时导入处罚 CSV。旧 `SEED_ON_START=1` 不会打开生产处罚导入。确需继续用 GitHub 增量补充生产数据时，可显式设置 `REGLENS_SEED_ON_START=1`，生产模式仅插入新主键，已有处罚记录不会覆盖或删除。
 
-Railway 变量与 PostgreSQL 连接方式见[官方 PostgreSQL 文档](https://docs.railway.com/databases/postgresql)和[变量引用说明](https://docs.railway.com/variables/reference)。
+RegWiki 私有资料上线顺序见[生产迁移说明](docs/regwiki-production-rollout.md)。
 
 ## 页面功能
 
@@ -61,14 +66,27 @@ Railway 变量与 PostgreSQL 连接方式见[官方 PostgreSQL 文档](https://d
 
 ### 智能报告
 
-在筛选栏选择年、季、月及其他条件，点击“模型设置”选择 DeepSeek 或千问（阿里云百炼），填写模型名称和对应 API Key，再点击“智能报告生成”。DeepSeek 默认 `deepseek-flash`；千问默认 `qwen-plus`，并可选择 API Key 所属的北京、新加坡或美国地域。报告按当前筛选的 NFRA 记录生成地区、处罚对象、机构类型、合规风险点图表，展示金额最高的十条处罚记录、法规引用与模型分析。点击“保存为 PDF”，在浏览器打印对话框选择 PDF。每次重新生成都会调用模型，可能产生 API 费用。
+在顶部「模型设置」一次保存 DeepSeek 或千问的 API Key。返回 RegLens，选择年、季或月及其他条件后，点击「智能报告生成」。报告按当前筛选的 NFRA 记录生成图表、金额最高的十条处罚记录、法规引用与模型分析。「保存为 PDF」使用浏览器打印对话框。每次生成可能产生 API 费用。
 
-API Key 仅保存在当前页面内存，刷新后需重新填写；每次生成经本站 `/api/report-insights` 转发给所选服务商的 Chat Completions API，服务端不保存 Key。发送给模型的是汇总统计、法规依据摘录及匿名化处罚事实，图表数字和十大处罚记录在浏览器本地计算。法规适用观察需通过原处罚书和现行法规核对。服务端只允许 DeepSeek 和阿里云百炼的固定 API 地址，不接受任意自定义服务端点。地域须与千问 API Key 一致。
+模型接收汇总统计、法规依据摘录及匿名化处罚事实。图表数字和十大处罚记录由原始记录计算。
 
 接口依据：[DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)、[阿里云百炼 OpenAI 兼容接口与地域](https://help.aliyun.com/zh/model-studio/base-url)、[千问结构化输出](https://help.aliyun.com/zh/model-studio/qwen-structured-output)。
 
 本机可执行 `npm test` 检查统计与接口逻辑，执行 `npm run test:browser` 用模拟模型响应检查筛选、报告页面及打印样式；浏览器检查需要本机安装 Chrome。
 
+### RegWiki 制度知识问答
+
+打开 `/regwiki?view=assistant`，或在制度详情选择「就此制度提问」。无模型配置时直接检索原文，已配置时可选择生成带引用的回答或仅检索原文。北京地域的千问可用 `gte-rerank-v2` 对候选条款做语义重排，调用失败时回退到本地检索。
+
+问答按文号、条款、中文词项、监管机构和资料范围检索，引用使用 RegWiki 已发布的共享正文和种子快照。部署沿用已有的数据库迁移与制度初始化流程。指定日期时排除已知较晚发布或生效的制度，保留资料中的生效、发布及目录截止日期供核对。回答的每条结论都须关联可在候选摘录中查到的连续原文。
+
+在有模型 Key 的环境评估回答质量时，可用同一批制度、同一批问题分别测试 RegWiki 和 ima，记录正确条款进入前 8 段的比例、结论与证据是否一致、引用是否能定位、版本判断和证据不足时的拒答。仓库中的自动化用例使用真实制度正文和模拟模型响应，运行 `node --test tests/regwiki-qa.test.mjs`。
+
+### 共享模型设置
+
+`/settings/model` 是三个产品共用的设置页。DeepSeek 默认 `deepseek-flash`，千问默认 `qwen-plus`，千问支持北京、新加坡和美国地域。可以修改模型、重新填写密钥或清除配置。RegInsight 的「提炼外规要求」仅发送选定制度的候选摘录，生成草稿和来源供核对。工作台中填写的内部制度、差距或整改内容保留在页面。
+
+当前项目按浏览器配置隔离。浏览器只保留 HttpOnly 的随机配置凭证，API Key 仅在保存时提交，服务端使用 AES-256-GCM 加密。启用 PostgreSQL 时通过项目迁移建立 `reg_model_profiles`。种子快照模式写入 `var/model-profiles/`，可设 `REG_MODEL_PROFILE_DIR` 指定可写的持久化目录。跨产品请使用同一域名。换浏览器或清除站点数据后需重新配置。
 
 ## PBOC 总行处罚
 
@@ -99,6 +117,15 @@ node scripts/seed.mjs --regulator=pboc
 
 `.github/workflows/pboc-update.yml` 每天北京时间 09:30 执行，通常回扫最近 30 天，每月 1 日全量回扫 2024 年起公告；网络请求间隔 60 秒，超时 360 分钟。没有新公告时正常结束；解析失败时不会提交不完整数据。种子提交触发 Railway 已配置的 GitHub 自动部署后，启动程序将自动导入数据库；若未启用自动部署，需要手动部署最新提交。
 
+## RegWiki 管理后台迁移
+
+打开 `/regwiki/admin`，或在 RegWiki 侧栏点击“管理后台”。后台与三个产品共用现有 PostgreSQL。设置 `DATABASE_URL` 和部署方生成的随机 `REGWIKI_ADMIN_KEY` 后启动服务，浏览器输入密钥即可管理资料。密钥仅保留在当前页面内存。现阶段为部署管理员入口，后续按旧版 PRD 接入账号、角色和审核权限。无数据库时，工作台继续展示共享快照。
+
+- 内容管理支持新增和编辑草稿、提交审核、退回、发布和下线。编辑时上一发布版继续对外可见。每次发布保留版本快照和操作记录，下线后共享检索与图谱均隐藏该资料。
+- 资料详情支持提交纠错，后台可按状态处理并保留处理意见。无需提交个人联系方式。
+- 文件导入保留原文件和解析记录。DOCX、可抽取文字的 PDF、UTF-8 TXT 生成制度草稿。XLSX 提取工作表预览并生成报表草稿，字段和规则由管理员核对录入。单个文件限 8 MB。Docker 构建安装解析依赖。本地可将 `requirements-regwiki.txt` 安装到 Python 虚拟环境，并通过 `REGWIKI_PYTHON` 指向该环境的解释器。
+
+后续对照旧项目 PRD 和 SPEC 接入账号与角色、报表字段及规则配置交互、模板批量导入、定时发布与任务队列、采集配置及带引用的模型问答。处罚分析仍由 RegLens 承载。
 
 ### 分支机构扩展与历史补采
 
@@ -118,6 +145,14 @@ python scripts/pboc_branches.py --max-requests 280 --max-minutes 280 --retry-fai
 
 每日 09:30 的 PBOC GitHub 工作流先回扫总行，再以 280 次请求 / 280 分钟预算推进分行历史任务，并刷新近期公告。缓存与检查点保留到下一次运行；成功采集的记录会发布，失败任务仍使运行明确报错。首次补采会跨多次运行，请以覆盖进度为准。部署启动的 PostgreSQL 导入使用同一 PBOC 种子文件，因此总行和分行共用 PBOC 页面及独立数据库表。
 
+## 首批监管制度初始化包
+
+`seeds/regwiki-corpus/` 包含三份监管制度汇编的原始 PDF、制度索引和按篇压缩的正文。按书签所在页及纵向坐标拆分，同一页的多份制度分别保留。目录注明暂缺的制度保留题名和来源页。RegWiki 可按汇编归属 NFRA、PBOC、SAFE，以及原文发文机关、发布年份和完整文号分别筛选。缺少证据的字段留空。汇编日期和编者标注不代表当前效力核验结果。
+
+- `npm run db:seed:regwiki -- --check` 校验 PDF 哈希、索引数量、每篇正文及页码引用。
+- 正常部署启动会执行迁移并导入本包。若配置了 `SEED_ON_START=0`，用 `npm run db:seed:regwiki` 单独初始化。导入使用事务和批次校验，同样的包再次执行会跳过，已有编辑、发布和下线状态保留。
+- 本地无数据库时，仍可读取随包制度快照。原始 PDF 仅在部署方允许分发并设置 `REGWIKI_SOURCE_DOWNLOADS=1` 后开放。确认站点访问范围后再开启。仅本机预览可同时设置 `HOST=127.0.0.1`。
+- 需要从同版 PDF 重新生成初始化包时，在带 PyMuPDF 的 Python 环境执行 `python scripts/build-regwiki-corpus.py --nfra NFRA.pdf --pboc PBOC.pdf --safe SAFE.pdf --output seeds/regwiki-corpus`。
 
 ### 连续补齐及全量种子验收
 
@@ -134,3 +169,5 @@ node scripts/seed.mjs --regulator=pboc --require-complete
 ```
 
 `--require-complete` 会在数据库写入之前核对 36 分行完成证明、条数和校验和，拒绝没有完成证明或不匹配的种子。
+
+SAFE 制度库已按外汇局截至 2026 年 6 月 30 日的目录核对。RegWiki 制度文档库的“官方目录”筛选可单独查看这 168 项。更新包 `seeds/regwiki-corpus/safe-202606.json` 随既有制度初始化命令导入，含 10 项新增正文及其官方来源。逐项核对见 `docs/regwiki-safe-202606-audit.md`。

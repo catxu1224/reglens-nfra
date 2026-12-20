@@ -1,9 +1,11 @@
+import { seedKnowledge } from '../server/knowledge.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { createPool, migrate } from '../server/db.mjs';
 
+const appendOnly = process.argv.includes('--append-only');
 const pboc = process.argv.includes('--regulator=pboc');
 const safe = process.argv.includes('--regulator=safe');
 const standalone = pboc || safe;
@@ -15,7 +17,8 @@ const seedPaths = (process.env.SEED_FILE
 const files = await Promise.all(seedPaths.map(path => readFile(path, 'utf8')));
 const rows = files.flatMap((text, index) => parse(text, { bom: true, columns: true, skip_empty_lines: true })
   .map(row => ({ ...row, _seed_origin: index === 0 ? 'snapshot' : 'incremental' })));
-const importName = process.env.SEED_FILE ? seedPaths[0] : safe ? 'safe' : pboc ? 'pboc' : 'default';
+const baseImportName = process.env.SEED_FILE ? seedPaths[0] : safe ? 'safe' : pboc ? 'pboc' : 'default';
+const importName = appendOnly ? baseImportName + ':append-only' : baseImportName;
 const importHash = createHash('sha256').update(files.join('\n')).digest('hex');
 if (process.argv.includes('--require-complete')) {
   if (!pboc) throw new Error('--require-complete requires --regulator=pboc');
@@ -115,14 +118,14 @@ try {
       ).join(',\n');
       const result = await client.query(`
         INSERT INTO ${table} (${columns.join(',')}) VALUES ${placeholders}
-        ON CONFLICT (source_key) DO UPDATE SET ${updates}, updated_at = now()
+        ON CONFLICT (source_key) ${appendOnly ? 'DO NOTHING' : `DO UPDATE SET ${updates}, updated_at = now()
         WHERE ${table}.content_hash IS DISTINCT FROM EXCLUDED.content_hash
-          OR ${table}.source_row_number IS DISTINCT FROM EXCLUDED.source_row_number
+          OR ${table}.source_row_number IS DISTINCT FROM EXCLUDED.source_row_number`}
       `, params);
       changed += result.rowCount;
     }
     let deleted = 0;
-    if (!unchanged && !process.env.SEED_FILE) {
+    if (!appendOnly && !unchanged && !process.env.SEED_FILE) {
       const incrementalKeys = rows.filter(row => row._seed_origin === 'incremental').map(row => row.source_key);
       const removed = await client.query(
         `DELETE FROM ${table} WHERE seed_origin = $1 AND NOT (source_key = ANY($2::text[]))`,
@@ -146,6 +149,7 @@ try {
   } finally {
     client.release();
   }
+  if (!standalone) await seedKnowledge(pool);
 } finally {
   await pool.end();
 }
