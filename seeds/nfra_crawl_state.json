@@ -74,22 +74,52 @@
           "rulesIsVaild": null
         }
       ]
+    },
+    "1283313": {
+      "entry": [
+        4115,
+        {
+          "docId": 1283313,
+          "docSubtitle": "红河金融监管分局关于中国民生银行信用卡中心红河分中心终止营业的批复",
+          "publishDate": "2026-12-18 15:19:50",
+          "docSummary": null,
+          "docFileUrl": "/chinese/OFFICE/DOC/1283313.doc",
+          "generaltype": "9",
+          "pdfFileUrl": "/chinese/OFFICE/PDF/1283313.pdf",
+          "itemName": null,
+          "solicitFlag": null,
+          "docTitle": "红河金融监管分局关于中国民生银行信用卡中心红河分中心终止营业的批复",
+          "datafrom": null,
+          "docUuid": null,
+          "builddate": null,
+          "isTitleLink": "0",
+          "titleLink": null,
+          "itemId": null,
+          "itemUuid": null,
+          "rulesIsVaild": null
+        }
+      ]
     }
   },
   "failures": {
     "1280605": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-18",
+      "last_attempt": "2026-12-20",
       "parser_version": "2026-12-05.1"
     },
     "1281822": {
       "error": "{\"doc_id\": \"1281822\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-18",
+      "last_attempt": "2026-12-20",
       "parser_version": "2026-12-05.1"
     },
     "1282168": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-18",
+      "last_attempt": "2026-12-20",
+      "parser_version": "2026-12-05.1"
+    },
+    "1283313": {
+      "error": "{\"doc_id\": \"1283313\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1283313.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1283313.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1283313.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1283313.pdf: No penalty table (scanned documents may require OCR)\"]}",
+      "last_attempt": "2026-12-20",
       "parser_version": "2026-12-05.1"
     }
   },
@@ -768,9 +798,89 @@
       "published_date": "2026-12-16",
       "rows": 7,
       "mirrors": []
+    },
+    "1283327": {
+      "published_date": "2026-12-18",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283318": {
+      "published_date": "2026-12-18",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1283380": {
+      "published_date": "2026-12-18",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1283321": {
+      "published_date": "2026-12-18",
+      "rows": 6,
+      "mirrors": []
+    },
+    "1283319": {
+      "published_date": "2026-12-18",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1283033": {
+      "published_date": "2026-12-18",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283050": {
+      "published_date": "2026-12-18",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1283028": {
+      "published_date": "2026-12-18",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283270": {
+      "published_date": "2026-12-18",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283302": {
+      "published_date": "2026-12-18",
+      "rows": 6,
+      "mirrors": []
+    },
+    "1283301": {
+      "published_date": "2026-12-18",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283311": {
+      "published_date": "2026-12-08",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1283399": {
+      "published_date": "2026-12-18",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1283199": {
+      "published_date": "2026-12-18",
+      "rows": 5,
+      "mirrors": []
+    },
+    "1283227": {
+      "published_date": "2026-12-18",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283333": {
+      "published_date": "2026-11-24",
+      "rows": 2,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-18T14:46:50+08:00",
+  "updated_at": "2026-12-20T14:33:38+08:00",
   "retryablePending": 0
 }
