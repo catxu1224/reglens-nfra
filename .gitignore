@@ -12,3 +12,9 @@ data/*
 /*.xlsx
 /*.py
 seeds/*.tmp
+
+/var/model-profiles/
+
+/var/regwiki-local/
+
+/seeds/regwiki-corpus/

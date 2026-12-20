@@ -1,6 +1,6 @@
 const short = (value, length = 180) => String(value ?? '').slice(0, length);
 const top = (items, count = 5) => Array.isArray(items) ? items.slice(0, count).map(item => ({ name: short(item.name, 80), count: Number(item.count) || 0 })) : [];
-const endpoints = {
+export const modelEndpoints = {
   deepseek: 'https://api.deepseek.com/chat/completions',
   qwen: {
     beijing: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
@@ -26,13 +26,13 @@ export function compactReport(report) {
 
 export async function generateAiReport({ provider, region = 'beijing', model, apiKey, report }, fetchImpl = fetch) {
   if (!['deepseek', 'qwen'].includes(provider)) throw new Error('invalid_provider');
-  if (provider === 'qwen' && !Object.hasOwn(endpoints.qwen, region)) throw new Error('invalid_region');
+  if (provider === 'qwen' && !Object.hasOwn(modelEndpoints.qwen, region)) throw new Error('invalid_region');
   if (typeof model !== 'string' || !/^[A-Za-z0-9._:-]{2,80}$/.test(model)) throw new Error('invalid_model');
   if (typeof apiKey !== 'string' || apiKey.trim().length < 8 || apiKey.length > 300) throw new Error('invalid_api_key');
   if (!report || typeof report !== 'object' || JSON.stringify(report).length > 50000) throw new Error('invalid_report');
   const facts = compactReport(report);
   if (!facts.count) throw new Error('empty_report');
-  const endpoint = provider === 'deepseek' ? endpoints.deepseek : endpoints.qwen[region];
+  const endpoint = provider === 'deepseek' ? modelEndpoints.deepseek : modelEndpoints.qwen[region];
   const response = await fetchImpl(endpoint, {
     method: 'POST', signal: AbortSignal.timeout(90000),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },

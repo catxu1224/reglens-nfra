@@ -1,0 +1,796 @@
+import { reportingDirectoryList, reportingDirectoryById, safeReportingManual, reportingFileTags, reportingFileTagNames } from './reporting-directories.mjs?v=2';
+import { modelErrorMessage, modelProviderNames, readModelProfile } from './model-settings.js?v=2';
+const workspace = document.querySelector('#knowledgeWorkspace');
+const params = new URLSearchParams(location.search);
+const product = workspace.dataset.product;
+const view = params.get('view') || 'home';
+const query = params.get('q') || '';
+const requestedId = params.get('id');
+const regulators = { nfra: '国家金融监督管理总局', pboc: '中国人民银行', safe: '国家外汇管理局' };
+const precision = Object.fromEntries(['regulator', 'issuer', 'year', 'document_code', 'official_catalog'].map(
+  key => [key, (params.get(key) || '').trim()]
+));
+
+const labels = {
+  document: '监管制度文档库', term: '监管术语与标准', constraint: '业务合规约束库',
+  framework: '能力评估框架', report: '监管报表库', metric: '监管指标库',
+  quality: '监管数据质量', annual: '年报与披露资料', institution: '金融机构名单',
+  topic: '专题研究', system: '监管报送体系', penalty: '关联处罚',
+  search: '统一搜索', graph: '共享知识图谱', assistant: '知识问答', saved: '收藏与历史',
+};
+const fields = {
+  document_code: '文号', related_document_code: '所涉制度文号', publish_year: '发布年份', issuing_agency: '发文机关', source_as_of: '汇编截止日期', catalog_number: '汇编编号', document_type: '制度类型', validity: '原库标注的效力',
+  publish_date: '发布日期', effective_date: '生效日期', category: '主题', code: '编码',
+  unit: '单位', definition: '定义', formula: '计算公式', requirement_text: '监管要求',
+  applicability: '适用范围', english_name: '英文名称', abbreviation: '缩写', term_type: '术语类型',
+  frequency: '报送频度', report_type: '类型', applicable_scope: '适用范围', report_year: '报告年度',
+  publication: '资料状态', region: '地区', short_name: '简称', institution_type: '机构类型', regulator: '汇编归属',
+  disclosure_status: '披露状态', constraint_type: '约束类别', basis: '依据', severity: '原型风险级别',
+};
+const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const wikiUrl = (section, id) => `/regwiki?view=${encodeURIComponent(section)}${id ? `&id=${encodeURIComponent(id)}` : ''}`;
+const reportingUrl = directory => '/regwiki?view=reporting' + (directory ? '&directory=' + encodeURIComponent(directory) : '');
+const insightUrl = id => `/reginsight?id=${encodeURIComponent(id || '')}`;
+const linkFor = node => node.kind === 'penalty'
+  ? `/reglens?case=${encodeURIComponent(node.id)}`
+  : wikiUrl(node.kind, node.id);
+const note = '<p class="knowledge-notice">制度汇编按所附资料的截止日期收录。效力、修订标记和表格请以正式原文及监管机关公告为准。</p>';
+const settingsUrl = () => '/settings/model?return=' + encodeURIComponent(location.pathname + location.search);
+const empty = '<p>未找到匹配的资料。</p>';
+
+async function getJSON(url) {
+  const result = await fetch(url);
+  if (!result.ok) throw new Error(`HTTP ${result.status}`);
+  return result.json();
+}
+
+function heading(title, description) {
+  return `<header class="topbar"><div>
+    <p class="eyebrow">${product === 'wiki' ? 'REGWIKI' : 'REGINSIGHT'}</p>
+    <h1>${escape(title)}</h1><p class="subtitle">${escape(description)}</p>
+  </div></header>`;
+}
+
+function catalogForm(section, value, placeholder, nodes) {
+  const select = (key, label, values) => `<label>${label}<select name="${key}"><option value="">全部</option>${
+    values.map(([value, name]) => `<option value="${escape(value)}"${precision[key] === String(value) ? ' selected' : ''}>${escape(name)}</option>`).join('')
+  }</select></label>`;
+  let exact = '';
+  if (nodes) {
+    const docs = nodes.filter(node => node.kind === 'document' && (!precision.regulator || precision.regulator === node.data.regulator));
+    const issuers = [...new Set(docs.flatMap(({ data }) => data.issuing_agencies || [data.issuing_agency]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    const years = [...new Set(docs.map(({ data }) => data.publish_year || Number(data.publish_date?.slice(0, 4))).filter(Boolean))].sort((a, b) => b - a);
+    exact = `<fieldset class="knowledge-exact"><legend>制度精确筛选</legend>
+      ${select('regulator', '汇编归属', Object.entries(regulators))}
+      ${select('issuer', '发文机关', issuers.map(x => [x, x]))}
+      ${select('year', '发布年份', years.map(x => [x, x]))}
+      ${select('official_catalog', '官方目录', [['2026-06-30', 'SAFE · 2026-06-30']])}
+      <label>完整文号<input name="document_code" value="${escape(precision.document_code)}" maxlength="100"></label>
+    </fieldset>`;
+  }
+  return `<form class="knowledge-search" action="/regwiki">
+    <input type="hidden" name="view" value="${escape(section)}">
+    <input type="search" name="q" value="${escape(value)}" placeholder="${escape(placeholder)}" aria-label="${escape(placeholder)}" maxlength="120">
+    <button type="submit">搜索</button>
+    ${exact}
+  </form>`;
+}
+
+function reportingTagBadges(data) {
+  const labels = (data.reporting_tags || []).map(tag => reportingFileTagNames.get(tag)).filter(Boolean);
+  return labels.length ? `<ul class="reporting-tag-list" aria-label="报送资料标签">${labels.map(label =>
+    `<li>${escape(label)}</li>`).join('')}</ul>` : '';
+}
+
+const downloadRequestUrl = scope => '/regwiki/viewer?download=' + encodeURIComponent(scope);
+const viewerUrl = id => '/regwiki/viewer?id=' + encodeURIComponent(id);
+
+function cards(nodes, graph = false) {
+  return nodes.length ? `<div class="knowledge-items">${nodes.map(node => {
+    const { data } = node;
+    const metadata = [labels[node.kind], data.document_code || data.code, data.publication || data.category || data.publish_date || data.publish_year, regulators[data.regulator], data.validity].filter(Boolean).join(' · ');
+    const previewable = !graph && ['document', 'report'].includes(node.kind);
+    const openFile = previewable && view === 'reporting';
+    return `<article class="panel knowledge-panel"><p>${escape(metadata)}</p>
+      <h3><a href="${graph ? wikiUrl('graph', node.id) : openFile ? viewerUrl(node.id) : linkFor(node)}"${openFile ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(node.title)}</a></h3>
+      ${previewable ? openFile ? `<p><a href="${linkFor(node)}">资料详情</a></p>`
+        : `<p><a href="${viewerUrl(node.id)}" target="_blank" rel="noopener noreferrer">新窗口打开文件</a></p>` : ''}
+      ${reportingTagBadges(data)}
+      <p>${escape(data.summary || data.definition || data.description || data.issuing_agency || data.frequency || '')}</p></article>`;
+  }).join('')}</div>` : empty;
+}
+
+function relatedLinks(graph) {
+  const focus = graph.nodes.find(node => node.id === graph.focus);
+  const nodesById = new Map(graph.nodes.map(node => [node.id, node]));
+  const listedCases = graph.nodes.some(node => node.kind === 'penalty' && node.id !== graph.focus);
+  if (!graph.edges.length) return '<p>暂未记录直接关系。</p>';
+  return `<ul>${graph.edges.map(edge => {
+    const outgoing = edge.source === graph.focus;
+    const node = nodesById.get(outgoing ? edge.target : edge.source);
+    return `<li>${escape(edge.relation)}（${outgoing ? '指向' : '来自'}）<a href="${linkFor(node)}">${escape(node.title)}</a>${node.kind !== 'penalty' ? ` · <a href="${wikiUrl('graph', node.id)}">查看关系</a>` : ''}</li>`;
+  }).join('')}</ul>${listedCases && focus.kind === 'document' ? '<p>处罚引用最多展示最近 12 条。</p>' : ''}`;
+}
+
+function versions(data) {
+  return data.versions?.length ? `<h3>版本与来源</h3><ul>${data.versions.map(version => {
+    const url = version.source_url;
+    return `<li>${escape(version.version_no)} ${escape(version.effective_date || '')}
+      ${/^https?:\/\//i.test(url || '') ? ` <a href="${escape(url)}" target="_blank" rel="noreferrer">查看来源（新窗口）</a>` : ''}</li>`;
+  }).join('')}</ul>` : '';
+}
+
+function reportConfiguration(data) {
+  const sections = [['表单', data.forms], ['字段', data.fields], ['校验规则', data.rules]];
+  const available = sections.filter(([, items]) => items?.length);
+  if (!available.length) return '<p>当前快照尚未提供表样、字段和校验规则。</p>';
+  return available.map(([label, items]) => `<details><summary>${label}（${items.length}）</summary><ul>${items.map(item =>
+    `<li>${escape([item.code, item.name || item.title, item.description || item.expression].filter(Boolean).join(' · ') || JSON.stringify(item))}</li>`
+  ).join('')}</ul></details>`).join('');
+}
+
+function renderCorpus(node, body) {
+  const { data } = node;
+  const page = data.source_page_start;
+  const range = page === data.source_page_end ? String(page) : `${page}–${data.source_page_end}`;
+  return `<section class="panel knowledge-panel knowledge-corpus">
+    <h2>汇编原件与正文</h2>
+    <p>${escape(regulators[data.regulator] || '')}汇编 · PDF 第 ${escape(range)} 页 · 收录截至 ${escape(data.source_as_of)}</p>
+    ${body?.sourceDownloads ? `<p><a href="${downloadRequestUrl('source-' + data.source_id)}" target="_blank" rel="noopener">获取汇编原件下载权限</a></p>` : ''}
+    ${!body ? '<p>汇编正文暂时无法读取。</p>' : ''}
+    ${body && !body.pages.length ? '<p>原汇编标注暂缺或无正文，仅收录目录信息。</p>' : ''}
+    ${body?.sections.length ? `<details><summary>条款与章节索引（${body.sections.length}）</summary><ul>${body.sections.map(section =>
+      `<li><a href="#source-page-${escape(section.page)}">${escape(section.label)}（第 ${escape(section.page)} 页）</a></li>`
+    ).join('')}</ul></details>` : ''}
+    ${(body?.pages || []).map(({ page, text }) => `<section class="knowledge-source-page" id="source-page-${escape(page)}">
+      <h3>PDF 第 ${escape(page)} 页</h3><p class="knowledge-original">${escape(text)}</p></section>`).join('')}
+  </section>`;
+}
+
+function renderOfficialBody(body) {
+  return `<section class="panel knowledge-panel knowledge-corpus"><h2 id="official-text">官方正文</h2>
+    ${body?.text ? `<p class="knowledge-original">${escape(body.text)}</p>` : '<p>正文暂时无法读取。可打开官方原文。</p>'}
+    ${(body?.attachments || []).map((attachment, index) => `<details>
+      <summary>${escape(attachment.title)}（${escape(attachment.page_count)} 页）</summary>
+      <p><a href="${escape(attachment.url)}" target="_blank" rel="noreferrer">打开官方 PDF</a></p>
+      ${!attachment.pages.length ? '<p>此附件请查看 PDF 原件。</p>' : ''}
+      ${attachment.pages.map(({ page, text }) => `<section class="knowledge-source-page" id="official-attachment-${index}-page-${escape(page)}">
+        <h3>PDF 第 ${escape(page)} 页</h3><p class="knowledge-original">${escape(text)}</p></section>`).join('')}
+    </details>`).join('')}
+  </section>`;
+}
+
+function workbookPreview(node, workbook) {
+  if (!workbook) return '';
+  return `<section class="panel knowledge-panel knowledge-corpus"><h2>工作簿预览</h2>
+    <p>${escape(workbook.filename)} · ${escape(workbook.sheet_count)} 张工作表 · <a href="${downloadRequestUrl(node.id)}" target="_blank" rel="noopener">获取原件下载权限</a></p>
+    ${workbook.sheets.map(sheet => `<details><summary>${escape(sheet.name)}（${escape(sheet.rows)} 行）</summary>
+      <div class="workbook-preview" tabindex="0"><table aria-label="${escape(sheet.name)}"><tbody>${sheet.preview.map(row =>
+        `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    </details>`).join('')}</section>`;
+}
+
+function detail(node, graph, corpus, workbook) {
+  const { data } = node;
+  const catalog = data.official_catalog;
+  const directory = reportingDirectoryById.get(data.reporting_directory);
+  const metadata = Object.entries(fields).filter(([key]) => data[key] != null)
+    .map(([key, label]) => `<dt>${label}</dt><dd>${escape(key === 'regulator' ? regulators[data[key]] || data[key] : data[key])}</dd>`).join('');
+  return `<p><a href="${wikiUrl(node.kind)}">返回${labels[node.kind]}</a></p>
+    ${heading(node.title, data.summary || data.description || labels[node.kind])}
+    ${['document', 'report'].includes(node.kind) ? `<p><a href="${viewerUrl(node.id)}" target="_blank" rel="noopener noreferrer">新窗口打开文件</a></p>` : ''}${note}
+    <div class="knowledge-columns">
+      <section class="panel knowledge-panel"><h2>资料详情</h2>${metadata ? `<dl>${metadata}</dl>` : ''}
+        ${directory ? `<p>报送体系目录 <a href="${reportingUrl(directory.id)}">${escape(directory.title)}</a></p>` : ''}
+        ${reportingTagBadges(data)}
+        ${versions(data)}
+        ${catalog ? `<p><a href="${escape(catalog.url)}#page=${escape(catalog.page)}" target="_blank" rel="noreferrer">外汇局官方目录</a> · 截至 ${escape(catalog.as_of)} · 第 ${escape(catalog.number)} 项 · ${escape(catalog.category)}</p>` : ''}
+        ${catalog?.official_url ? `<p><a href="${escape(catalog.official_url)}" target="_blank" rel="noreferrer">打开外汇局原文</a></p>` : ''}
+        ${/^https?:\/\//i.test(data.source_url || '') ? `<p><a href="${escape(data.source_url)}" target="_blank" rel="noreferrer">打开资料原文（新窗口）</a></p>` : ''}
+        ${data.plain_text ? `<h3 id="document-text">制度正文</h3><p class="knowledge-original">${escape(data.plain_text)}</p>` : ''}
+        ${node.kind === 'document' && !data.plain_text && !data.source_id && !data.official_body ? '<p>当前收录制度摘要。请通过来源核对完整条款。</p>' : ''}
+        ${node.kind === 'report' ? reportConfiguration(data) : ''}
+        ${(data.explanations || []).map(item => `<details><summary>${escape(item.question)}</summary><p>${escape(item.answer)}</p></details>`).join('')}
+        ${(data.domains || []).map(([name, items]) => `<details><summary>${escape(name)}</summary><ul>${items.map(x => `<li>${escape(x)}</li>`).join('')}</ul></details>`).join('')}
+        ${(data.levels || []).map(([level, name, description]) => `<details><summary>${escape(level)} ${escape(name)}</summary><p>${escape(description)}</p></details>`).join('')}
+      </section>
+      <section class="panel knowledge-panel"><h2>知识关联</h2>${relatedLinks(graph)}
+        <p><a href="${wikiUrl('graph', node.id)}">在共享知识图谱中查看</a></p>
+        ${node.kind === 'document' ? `<p><a href="${wikiUrl('assistant', node.id)}">就此制度提问</a> · <a href="${insightUrl(node.id)}">在 RegInsight 中内化此制度</a></p>` : ''}
+      </section>
+    </div>
+    ${data.source_id ? renderCorpus(node, corpus) : ''}
+    ${data.official_body ? renderOfficialBody(corpus) : ''}${workbookPreview(node, workbook)}`;
+}
+
+function match(node) {
+  const { data } = node;
+  const normalizeCode = value => String(value || '').normalize('NFKC').replace(/\s/g, '').replace(/[\[\]【】]/g, c => c === '[' || c === '【' ? '〔' : '〕');
+  const tagTerms = (data.reporting_tags || []).map(tag => reportingFileTagNames.get(tag)).filter(Boolean);
+  if (data.reporting_tags?.includes('validation')) tagTerms.push('校验规则');
+  const agency = data.regulator || data.reporting_directory?.split('/')[0];
+  const searchable = `${node.title} ${JSON.stringify(data)} ${tagTerms.join(' ')}`.normalize('NFKC').toLowerCase();
+  const terms = query.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return (!precision.regulator || agency === precision.regulator)
+    && (!precision.official_catalog || data.official_catalog?.as_of === precision.official_catalog)
+    && (!precision.issuer || (data.issuing_agencies || [data.issuing_agency]).includes(precision.issuer))
+    && (!precision.year || String(data.publish_year || data.publish_date?.slice(0, 4)) === precision.year)
+    && (!precision.document_code || normalizeCode(data.document_code) === normalizeCode(precision.document_code))
+    && terms.every(term => searchable.includes(term));
+}
+
+function paginatedCards(nodes, graph = false) {
+  const size = 30;
+  const total = Math.max(1, Math.ceil(nodes.length / size));
+  const requestedPage = Number.parseInt(params.get('page'), 10) || 1;
+  const page = Math.min(total, Math.max(1, requestedPage));
+  const pageUrl = number => {
+    const destination = new URLSearchParams(params);
+    destination.set('page', number);
+    return '/regwiki?' + destination;
+  };
+  return cards(nodes.slice((page - 1) * size, page * size), graph)
+    + (total > 1 ? `<nav class="knowledge-page-links" aria-label="搜索结果分页">
+      ${page > 1 ? `<a href="${escape(pageUrl(page - 1))}">上一页</a>` : ''}
+      <span>第 ${page} / ${total} 页</span>
+      ${page < total ? `<a href="${escape(pageUrl(page + 1))}">下一页</a>` : ''}
+    </nav>` : '');
+}
+
+function readPersonalList(name) {
+  try {
+    const values = JSON.parse(localStorage.getItem(`regwiki-${name}`));
+    return Array.isArray(values) ? values : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePersonalList(name, values) {
+  try {
+    localStorage.setItem(`regwiki-${name}`, JSON.stringify(values.slice(0, 100)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function addBookmark(node) {
+  savePersonalList('history', [node.id, ...readPersonalList('history').filter(id => id !== node.id)]);
+  const button = document.createElement('button');
+  button.type = 'button';
+  const update = () => {
+    const saved = readPersonalList('favorites').includes(node.id);
+    button.setAttribute('aria-pressed', String(saved));
+    button.textContent = saved ? '取消收藏' : '收藏资料';
+  };
+  update();
+  button.addEventListener('click', () => {
+    const ids = readPersonalList('favorites');
+    if (savePersonalList('favorites', ids.includes(node.id) ? ids.filter(id => id !== node.id) : [node.id, ...ids])) update();
+    else button.textContent = '浏览器无法保存收藏';
+  });
+  workspace.querySelector('.knowledge-columns section').append(button);
+}
+
+function addCorrection(node) {
+  const panel = document.createElement('details');
+  panel.innerHTML = `<summary>提交纠错</summary><form>
+    <label class="knowledge-field">纠错类别<select name="category"><option>内容错误</option><option>资料过期</option><option>来源错误</option><option>补充建议</option></select></label>
+    <label class="knowledge-field">问题描述<textarea name="description" required maxlength="3000"></textarea></label>
+    <label class="knowledge-field">参考来源（选填）<input name="source" type="url" maxlength="1000"></label>
+    <button type="submit">提交纠错</button><p role="status"></p>
+  </form>`;
+  const form = panel.querySelector('form');
+  const button = form.querySelector('button');
+  const status = form.querySelector('[role="status"]');
+  panel.addEventListener('toggle', async () => {
+    if (!panel.open) return;
+    try {
+      const config = await getJSON('/api/regwiki/status');
+      if (!config.database) {
+        button.disabled = true;
+        status.textContent = '连接共享数据库后可提交纠错。';
+      }
+    } catch {
+      status.textContent = '纠错服务暂时不可用。';
+    }
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/regwiki/corrections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), nodeId: node.id }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      form.reset();
+      status.textContent = `已提交纠错。记录编号：${data.id}`;
+    } catch (error) {
+      status.textContent = error.message || '提交未成功，请重试。';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  workspace.querySelector('.knowledge-columns section').append(panel);
+}
+
+function selectWikiMenu() {
+  for (const link of document.querySelectorAll('.wiki-nav a')) {
+    const linkView = new URL(link.href).searchParams.get('view') || 'home';
+    if (linkView !== view) continue;
+    link.classList.add('active');
+    link.setAttribute('aria-current', 'page');
+    const group = link.closest('details');
+    if (group) group.open = true;
+    break;
+  }
+}
+
+function renderAssistantResult(result, asOf, { retrievalOnly = false } = {}) {
+  const status = {
+    sources_only: retrievalOnly ? '' : '已找到相关资料。可在模型设置中保存 API Key 后生成带引用的回答。',
+    insufficient: '库内证据不足，暂无法回答此问题。',
+    model_error: `${modelErrorMessage(result.reason, result.provider)} 下方仍可查看检索结果。`,
+  };
+  const origins = { published: '已发布正文', official: '官方正文', official_attachment: '官方附件', compilation: '制度汇编', knowledge: 'RegWiki 知识条目' };
+  const answer = result.claims.length ? `<section class="panel knowledge-panel qa-answer"><h2>回答</h2>
+    <ol>${result.claims.map(claim => `<li>${escape(claim.text)}
+      <div class="qa-citations">${claim.citations.map(({ id, quote }) =>
+        `<a href="#qa-evidence-${escape(id)}" title="${escape(quote)}">[${escape(id)}]</a>`).join(' ')}</div></li>`).join('')}</ol>
+    ${result.insufficient ? '<p class="knowledge-notice">现有证据只支持部分回答。</p>' : ''}</section>` : '';
+  const evidence = result.sources.map(source => {
+    const context = [source.code, source.issuer, source.published && `发布 ${source.published}`, source.effective && `生效 ${source.effective}`,
+      source.validity && `原库效力标注 ${source.validity}`, source.catalogAsOf && `官方目录截至 ${source.catalogAsOf}`,
+      source.compilationAsOf && `汇编截至 ${source.compilationAsOf}`].filter(Boolean).map(escape).join(' · ');
+    const locator = [origins[source.origin], source.attachment, source.article, source.page && `PDF 第 ${source.page} 页`]
+      .filter(Boolean).map(escape).join(' · ');
+    const quotes = [...new Set(result.claims.flatMap(claim => claim.citations.filter(citation => citation.id === source.id).map(citation => citation.quote)))];
+    return `<article class="panel knowledge-panel qa-evidence" id="qa-evidence-${escape(source.id)}" tabindex="-1">
+      <h3><span class="qa-source-tag">${escape(source.id)}</span> <a href="${escape(source.wikiUrl)}">${escape(source.title)}</a></h3>
+      ${context ? `<p class="qa-meta">${context}</p>` : ''}
+      <p class="qa-meta">${locator}</p>
+      ${quotes.map(quote => `<blockquote class="knowledge-original">${escape(quote)}</blockquote>`).join('')}
+      <details${quotes.length ? '' : ' open'}><summary>查看检索原文</summary><p class="knowledge-original">${escape(source.excerpt)}</p></details>
+      <p class="qa-source-links"><a href="${escape(source.wikiUrl)}">定位库内原文</a>
+        ${source.originalUrl ? `<a href="${escape(source.originalUrl)}" target="_blank" rel="noreferrer">打开官方来源</a>` : ''}</p>
+    </article>`;
+  }).join('');
+  return answer + (status[result.status] ? `<p class="knowledge-notice" role="status">${escape(status[result.status])}</p>` : '')
+    + (result.ranking === 'lexical_fallback' ? '<p class="knowledge-notice">语义重排暂不可用，已展示本地检索结果。</p>' : '')
+    + (evidence ? `<section><h2>${result.claims.length ? '回答依据与相关资料' : '检索证据'}</h2>
+      ${asOf ? `<p class="qa-meta">指定日期 ${escape(asOf)}。结果已排除已知在该日期之后发布或生效的资料，历史效力请结合公告核对。</p>` : ''}
+      <div class="knowledge-items">${evidence}</div></section>` : '');
+}
+
+function renderAssistant(nodes) {
+  const scoped = nodes.find(node => node.id === requestedId && node.kind === 'document');
+  const examples = [
+    '汇发〔2025〕47号针对跨境贸易轧差净额结算有哪些要求？',
+    '《商业银行资本管理办法》第二十六条的最低资本充足率要求是什么？',
+  ];
+  workspace.innerHTML = heading('制度知识问答', '围绕监管制度、报送口径和指标提问，逐条查看回答引用的原文。')
+    + `<form class="panel knowledge-panel qa-form" id="qaForm" autocomplete="off">
+      ${scoped ? `<p class="qa-scope">提问范围 <a href="${linkFor(scoped)}">${escape(scoped.title)}</a> <a href="${wikiUrl('assistant')}">搜索全部资料</a></p>` : ''}
+      <label class="knowledge-field">你的问题<textarea name="question" minlength="2" maxlength="420" required
+        placeholder="输入制度名称、文号、条款号或具体业务问题">${escape(query)}</textarea></label>
+      ${scoped ? '' : `<div class="qa-examples" aria-label="示例问题">${examples.map(example =>
+        `<button type="button" data-example="${escape(example)}">${escape(example)}</button>`).join('')}</div>`}
+      <div class="qa-controls">
+        <label class="knowledge-field">监管机构<select name="regulator">
+          <option value="">全部机构</option>${Object.entries(regulators).map(([key, name]) =>
+            `<option value="${key}"${precision.regulator === key ? ' selected' : ''}>${escape(name)}</option>`).join('')}
+        </select></label>
+        <label class="knowledge-field">截至日期（可选）<input type="date" name="asOf"></label>
+        <label class="knowledge-field">资料范围<select name="collection"><option value="">全部已发布资料</option>
+          <option value="safe-2026"${precision.official_catalog === '2026-06-30' ? ' selected' : ''}>外汇局官方目录（截至 2026-06-30）</option></select></label>
+      </div>
+      <div class="qa-model-actions">
+        <button type="submit" id="qaAsk">检索制度证据</button>
+        <button type="submit" id="qaRetrieve" hidden>仅检索原文</button>
+        <small id="qaModelStatus" aria-live="polite"></small>
+        <a class="qa-model-link" href="${settingsUrl()}">打开共享模型设置</a>
+      </div>
+    </form>
+    <p id="qaStatus" role="status"></p>
+    <div id="qaResults"></div>`;
+  const form = workspace.querySelector('#qaForm');
+  const controls = form.elements;
+  const status = workspace.querySelector('#qaStatus');
+  const results = workspace.querySelector('#qaResults');
+  const button = form.querySelector('#qaAsk');
+  const retrieve = form.querySelector('#qaRetrieve');
+  const modelStatus = form.querySelector('#qaModelStatus');
+  let configured = false;
+  async function updateModel() {
+    try {
+      const profile = await readModelProfile();
+      configured = profile.configured;
+      modelStatus.textContent = configured ? `${modelProviderNames[profile.provider]} · ${profile.model}` : '尚未配置模型';
+    } catch {
+      modelStatus.textContent = '模型配置暂时无法读取';
+    }
+    retrieve.hidden = !configured;
+    button.textContent = configured ? '生成带引用的回答' : '检索制度证据';
+  }
+  for (const example of form.querySelectorAll('[data-example]')) {
+    example.addEventListener('click', () => {
+      controls.question.value = example.dataset.example;
+      controls.question.focus();
+    });
+  }
+  controls.collection.addEventListener('change', () => {
+    if (controls.collection.value) controls.regulator.value = 'safe';
+  });
+  controls.regulator.addEventListener('change', () => {
+    if (controls.regulator.value !== 'safe') controls.collection.value = '';
+  });
+  updateModel();
+  window.addEventListener('pageshow', event => { if (event.persisted) updateModel(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateModel(); });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const retrievalOnly = event.submitter === retrieve;
+    const input = {
+      question: controls.question.value, regulator: controls.regulator.value, retrievalOnly,
+      documentId: requestedId || '', asOf: controls.asOf.value, officialCatalog: Boolean(controls.collection.value),
+    };
+    button.disabled = true;
+    retrieve.disabled = true;
+    status.textContent = configured && !retrievalOnly ? '正在检索并生成可核对的回答…' : '正在检索制度正文…';
+    results.replaceChildren();
+    try {
+      const response = await fetch('/api/knowledge/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+      });
+      if (!response.ok) {
+        status.textContent = response.status === 400 ? '请检查问题、日期及模型设置。' : '共享知识库暂时无法检索，请稍后重试。';
+        return;
+      }
+      const result = await response.json();
+      results.innerHTML = renderAssistantResult(result, input.asOf, { retrievalOnly });
+      status.textContent = `检索完成，找到 ${result.sources.length} 段证据。`;
+    } catch {
+      status.textContent = '连接中断，请重试。';
+    } finally {
+      button.disabled = false;
+      retrieve.disabled = false;
+      updateModel();
+    }
+  });
+}
+
+function renderReportingDirectories(nodes) {
+  const requested = params.get('directory');
+  const selected = reportingDirectoryById.get(requested);
+  if (requested && !selected) {
+    workspace.innerHTML = heading('未找到报送体系目录', '可从目录首页重新选择。')
+      + `<p><a href="${reportingUrl()}">返回报送体系目录</a></p>`;
+    return;
+  }
+  const files = nodes.filter(node => ['document', 'report'].includes(node.kind) && node.data.reporting_directory);
+  const childrenOf = id => reportingDirectoryList.filter(directory => directory.parent === id);
+  const count = id => files.filter(node => node.data.reporting_directory === id || node.data.reporting_directory.startsWith(id + '/')).length;
+  function branches(parent) {
+    const items = childrenOf(parent);
+    if (!items.length) return '';
+    return `<ul class="reporting-tree">${items.map(({ id, title }) => {
+      const children = branches(id);
+      const link = `<a href="${reportingUrl(id)}">${escape(title)}</a><span class="reporting-count">${count(id)} 项资料</span>`;
+      return `<li>${children ? `<details open><summary>${link}</summary>${children}</details>` : link}</li>`;
+    }).join('')}</ul>`;
+  }
+  const upload = id => '/regwiki/admin' + (id ? '?directory=' + encodeURIComponent(id) : '') + '#imports';
+  if (!selected) {
+    workspace.innerHTML = heading('监管报送体系目录', '按监管机构和报送体系浏览制度与报表。')
+      + `<p><a href="${upload('')}">到管理后台上传资料</a></p>
+        <div class="reporting-categories">${childrenOf('').map(({ id, title }) => `<section class="panel knowledge-panel">
+          <h2><a href="${reportingUrl(id)}">${escape(title)}</a></h2>
+          ${branches(id) || '<p>可归档其他机构或跨机构的报送资料。</p>'}</section>`).join('')}</div>`;
+    return;
+  }
+  const ancestors = [];
+  for (let current = selected.parent; current;) {
+    const directory = reportingDirectoryById.get(current);
+    ancestors.unshift(directory);
+    current = directory.parent;
+  }
+  const manual = selected.parent === safeReportingManual;
+  const directFiles = files.filter(node => node.data.reporting_directory === selected.id);
+  const sharedFiles = manual ? files.filter(node => node.kind === 'document' && node.data.reporting_directory === safeReportingManual) : [];
+  const tag = params.get('tag');
+  const currentTag = tag === 'untagged' || reportingFileTagNames.has(tag) ? tag : '';
+  const hasTag = (node, filter) => {
+    const tags = node.data.reporting_tags || [];
+    return !filter || (filter === 'untagged' ? !tags.length : tags.includes(filter));
+  };
+  const documents = directFiles.filter(node => hasTag(node, currentTag));
+  const common = sharedFiles.filter(node => hasTag(node, currentTag));
+  const scopedFiles = [...directFiles, ...sharedFiles];
+  const tagFilters = scopedFiles.length ? `<nav class="reporting-tag-filters" aria-label="按资料标签筛选">${[
+    ['', '全部标签'], ...reportingFileTags, ['untagged', '未标注'],
+  ].map(([filter, label]) => `<a href="${reportingUrl(selected.id)}${filter ? '&amp;tag=' + encodeURIComponent(filter) : ''}"
+      ${filter === currentTag ? 'aria-current="true"' : ''}>${escape(label)}（${scopedFiles.filter(node => hasTag(node, filter)).length}）</a>`).join('')}</nav>` : '';
+  const destination = manual ? safeReportingManual : selected.id;
+  workspace.innerHTML = `<nav class="reporting-breadcrumb" aria-label="目录路径">
+      <a href="${reportingUrl()}">报送体系目录</a>${ancestors.map(directory =>
+        `<span aria-hidden="true"> / </span><a href="${reportingUrl(directory.id)}">${escape(directory.title)}</a>`).join('')}
+    </nav>`
+    + heading(selected.title, selected.id === safeReportingManual || manual ? '各业务模块共用《金融机构外汇数据采集 1.4》制度原文。' : '查看此目录下已发布的制度和报表。')
+    + `<p><a href="${upload(destination)}">${manual ? '到管理后台上传共用制度' : '到管理后台上传资料'}</a>
+      ${manual ? ` · <a href="${upload(selected.id)}">上传本模块补充资料</a>` : ''}</p>`
+    + (childrenOf(selected.id).length ? `<section class="panel knowledge-panel"><h2>子目录</h2>${branches(selected.id)}</section>` : '')
+    + tagFilters
+    + (manual ? `<h2>共用制度</h2>${common.length ? cards(common) : sharedFiles.length
+      ? '<p>共用制度没有匹配的标签。</p>' : '<p>共用制度待上传。</p>'}` : '')
+    + `<h2>${manual ? '模块补充资料' : '本目录资料'}</h2>`
+    + (documents.length ? paginatedCards(documents) : directFiles.length
+      ? '<p>没有符合此标签的资料。</p>' : '<p>本目录暂无已发布资料。</p>');
+}
+
+async function renderWiki(nodes) {
+  if (view === 'reporting') return renderReportingDirectories(nodes);
+  if (view === 'home') {
+    const kinds = ['document', 'report', 'metric', 'term'];
+    workspace.innerHTML = heading('银行监管数据报送知识百科', '查询制度、报表、指标与数据标准，沿知识关系追溯监管依据。')
+      + catalogForm('search', '', '搜索制度名称、文号、报表或指标')
+      + `<p><a href="${wikiUrl('assistant')}">进入知识问答</a> · <a href="${reportingUrl()}">浏览报送体系目录</a></p>`
+      + note
+      + `<div class="knowledge-items knowledge-counts">${kinds.map(kind => `<div class="panel knowledge-panel"><strong>${nodes.filter(node => node.kind === kind).length}</strong><a href="${wikiUrl(kind)}">${labels[kind]}</a></div>`).join('')}</div>
+        <h2>监管制度</h2>${cards(nodes.filter(node => node.kind === 'document').slice(0, 4))}`;
+    return;
+  }
+  if (view === 'saved') {
+    const byId = new Map(nodes.map(node => [node.id, node]));
+    const selected = name => readPersonalList(name).map(id => byId.get(id)).filter(Boolean);
+    workspace.innerHTML = heading(labels.saved, '收藏和阅读记录保存在当前浏览器。')
+      + '<h2>我的收藏</h2>' + cards(selected('favorites'))
+      + '<h2>浏览历史</h2>' + cards(selected('history'));
+    return;
+  }
+  if (view === 'assistant') {
+    renderAssistant(nodes);
+    return;
+  }
+  if (view === 'graph') {
+    const graphTitle = heading(labels.graph, '沿制度依据、术语出处、报送体系和罚单明示引用浏览关联资料。');
+    if (!requestedId) {
+      const graphKinds = ['document', 'report', 'metric', 'term', 'constraint'];
+      workspace.innerHTML = graphTitle + catalogForm('graph', query, '搜索图谱节点') + paginatedCards(nodes.filter(node => graphKinds.includes(node.kind) && match(node)), true);
+      return;
+    }
+    const graph = await getJSON(`/api/knowledge/graph/${encodeURIComponent(requestedId)}`);
+    const focus = graph.nodes.find(node => node.id === graph.focus);
+    workspace.innerHTML = graphTitle + `<p><a href="${wikiUrl('graph')}">返回图谱检索</a></p>
+      <section class="panel knowledge-panel"><h2>${escape(focus.title)}</h2><p><a href="${linkFor(focus)}">查看${focus.kind === 'penalty' ? 'RegLens 处罚详情' : '资料详情'}</a></p>
+      ${relatedLinks(graph)}</section>`;
+    return;
+  }
+  if (requestedId) {
+    const node = nodes.find(item => item.id === requestedId && item.kind === view);
+    if (node) {
+      const encoded = encodeURIComponent(node.id);
+      const [graph, corpus, workbook] = await Promise.all([
+        getJSON(`/api/knowledge/graph/${encoded}`),
+        node.data.source_id || node.data.official_body ? getJSON(`/api/knowledge/documents/${encoded}/content`).catch(() => null) : null,
+        node.kind === 'report' ? getJSON(`/api/regwiki/workbooks/${encoded}`).catch(() => null) : null,
+      ]);
+      workspace.innerHTML = detail(node, graph, corpus, workbook);
+      addBookmark(node);
+      addCorrection(node);
+      const anchor = document.getElementById(location.hash.slice(1));
+      if (anchor && workspace.contains(anchor)) {
+        const parent = anchor.closest('details');
+        if (parent) parent.open = true;
+        anchor.scrollIntoView();
+      }
+    } else {
+      workspace.innerHTML = heading('未找到该资料', '请返回上一级重新查询。') + `<a href="${wikiUrl(view)}">返回${escape(labels[view] || '知识库')}</a>`;
+    }
+    return;
+  }
+  const results = nodes.filter(node => (view === 'search' || node.kind === view) && match(node));
+  if (precision.official_catalog) results.sort((a, b) => a.data.official_catalog.number - b.data.official_catalog.number);
+  workspace.innerHTML = heading(labels[view] || '知识库', `共 ${results.length} 条知识资料`)
+    + catalogForm(view, query, '按标题、文号或资料关键词搜索', ['search', 'document'].includes(view) ? nodes : undefined)
+    + note + paginatedCards(results);
+  if (view === 'search' && query.trim()) {
+    const related = document.createElement('section');
+    related.innerHTML = '<h2>RegLens 相关处罚</h2><p role="status">正在查询处罚…</p>';
+    workspace.append(related);
+    try {
+      const { nodes: cases } = await getJSON(`/api/knowledge/penalties?q=${encodeURIComponent(query.trim())}`);
+      related.innerHTML = '<h2>RegLens 相关处罚</h2>' + cards(cases);
+    } catch {
+      related.innerHTML = '<h2>RegLens 相关处罚</h2><p>处罚查询暂时不可用。</p>';
+    }
+  }
+}
+
+function downloadDraft(entries) {
+  const file = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(file);
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = 'RegInsight-外规内化清单.json';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function renderInsight(nodes) {
+  const documents = nodes.filter(node => node.kind === 'document');
+  const selected = documents.find(node => node.id === requestedId) || documents[0];
+  workspace.innerHTML = heading('外规内化工作台', '从共享知识库选择监管制度，记录外规要求、内部条款、差距与整改任务。') + note;
+  if (!selected) {
+    workspace.innerHTML += '<p>共享知识库中暂无监管制度。</p>';
+    return;
+  }
+  workspace.innerHTML += `<div class="knowledge-field"><label for="insightDocument">监管制度</label>
+    <select id="insightDocument">${documents.map(node => `<option value="${escape(node.id)}"${node.id === selected.id ? ' selected' : ''}>${escape(node.title)}</option>`).join('')}</select></div>
+    <div class="knowledge-columns">
+      <section class="panel knowledge-panel" id="insightSource"></section>
+      <form class="panel knowledge-panel" id="insightForm">
+        <h2>外规与内规对标</h2>
+        <div class="qa-model-actions">
+          <button type="button" id="insightGenerate">提炼外规要求</button>
+          <a href="${settingsUrl()}" id="insightModelLink">打开共享模型设置</a>
+        </div>
+        <p id="insightModelStatus" role="status"></p>
+        <div id="insightModelResult"></div>
+        <label class="knowledge-field">外规条款及业务要求<textarea name="requirement" maxlength="4000" required></textarea></label>
+        <label class="knowledge-field">内部制度、条款或操作要求<textarea name="mapping" maxlength="4000"></textarea></label>
+        <label class="knowledge-field">制度差距<textarea name="gap" maxlength="3000" required></textarea></label>
+        <label class="knowledge-field">整改措施<textarea name="action" maxlength="3000"></textarea></label>
+        <label class="knowledge-field">责任部门<input name="owner" maxlength="120"></label>
+        <label class="knowledge-field">计划完成日期<input type="date" name="due"></label>
+        <label class="knowledge-field">整改状态<select name="status"><option>待复核</option><option>整改中</option><option>已完成</option></select></label>
+        <button type="submit">加入整改清单</button>
+      </form>
+    </div>
+    <section class="panel knowledge-panel knowledge-draft">
+      <h2>整改清单</h2><p>内容保留在当前页面，导出后供团队复核。</p>
+      <div id="insightDraft" aria-live="polite"><p>尚未添加条目。</p></div>
+      <button type="button" id="insightExport" disabled>导出清单</button>
+    </section>`;
+  const select = workspace.querySelector('#insightDocument');
+  const source = workspace.querySelector('#insightSource');
+  const form = workspace.querySelector('#insightForm');
+  const draft = workspace.querySelector('#insightDraft');
+  const exportButton = workspace.querySelector('#insightExport');
+  const generate = form.querySelector('#insightGenerate');
+  const modelStatus = form.querySelector('#insightModelStatus');
+  const modelResult = form.querySelector('#insightModelResult');
+  const modelLink = form.querySelector('#insightModelLink');
+  const entries = [];
+  const inProgress = new Map();
+  let current = selected;
+  let request = 0;
+  let modelRequest = 0;
+
+  generate.addEventListener('click', async () => {
+    const token = ++modelRequest;
+    generate.disabled = true;
+    modelResult.replaceChildren();
+    modelStatus.textContent = '正在从选定制度的摘录中提炼外规要求…';
+    try {
+      const response = await fetch('/api/knowledge/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          intent: 'internalization', documentId: current.id,
+          question: '请提炼所选外规中可纳入业务流程的管理和操作要求，包括适用主体、具体动作、期限和例外。',
+        }),
+      });
+      if (token !== modelRequest) return;
+      if (response.status === 409) {
+        modelStatus.textContent = '请先保存共享模型配置，再提炼外规要求。';
+        modelLink.href = settingsUrl();
+        return;
+      }
+      if (!response.ok) throw new Error('model_request_failed');
+      const result = await response.json();
+      if (token !== modelRequest) return;
+      modelStatus.textContent = result.claims.length ? '已生成外规要求草稿，请逐条核对引用。' : '';
+      modelResult.innerHTML = renderAssistantResult(result, '');
+      if (!result.claims.length) return;
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.textContent = '将草稿追加到外规条款';
+      action.addEventListener('click', () => {
+        const requirement = form.elements.requirement;
+        const sources = new Map(result.sources.map(item => [item.id, item]));
+        const draftText = result.claims.map(claim => {
+          const locators = new Set(claim.citations.map(({ id }) => {
+            const item = sources.get(id);
+            return [item.code || item.title, item.article, item.page && `第 ${item.page} 页`].filter(Boolean).join(' ');
+          }));
+          return `${claim.text}（${[...locators].join('；')}）`;
+        }).join('\n');
+        const combined = [requirement.value.trim(), draftText].filter(Boolean).join('\n\n');
+        if (combined.length > requirement.maxLength) {
+          modelStatus.textContent = '追加后超过外规条款字数上限。可以复制所需条目。';
+          return;
+        }
+        requirement.value = combined;
+        requirement.focus();
+        action.disabled = true;
+      });
+      modelResult.prepend(action);
+    } catch {
+      if (token === modelRequest) modelStatus.textContent = '暂时无法提炼外规要求，请重试。';
+    } finally {
+      if (token === modelRequest) generate.disabled = false;
+    }
+  });
+
+  async function showSource() {
+    const document = current;
+    const token = ++request;
+    source.innerHTML = `<h2>${escape(document.title)}</h2><p>${escape(document.data.summary)}</p>
+      <p><a href="${linkFor(document)}">查看 RegWiki 制度详情</a> · <a href="${wikiUrl('graph', document.id)}">共享知识图谱</a> · <a href="/regwiki?view=search&q=${encodeURIComponent(document.title)}">检索相关处罚</a></p>
+      <div class="insight-relations"><p role="status">正在查找相关制度依据和处罚…</p></div>`;
+    const relations = source.querySelector('.insight-relations');
+    try {
+      const graph = await getJSON(`/api/knowledge/graph/${encodeURIComponent(document.id)}`);
+      if (token === request) relations.innerHTML = '<h3>制度关联与处罚引用</h3>' + relatedLinks(graph);
+    } catch {
+      if (token === request) relations.innerHTML = '<p>制度关系暂时无法读取。</p>';
+    }
+  }
+  select.addEventListener('change', () => {
+    inProgress.set(current.id, Object.fromEntries(new FormData(form)));
+    current = documents.find(node => node.id === select.value);
+    form.reset();
+    for (const [name, value] of Object.entries(inProgress.get(current.id) || {})) {
+      form.elements.namedItem(name).value = value;
+    }
+    history.replaceState(null, '', insightUrl(current.id));
+    ++modelRequest;
+    generate.disabled = false;
+    modelStatus.textContent = '';
+    modelResult.replaceChildren();
+    modelLink.href = settingsUrl();
+    showSource();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    if (!values.requirement.trim() || !values.gap.trim()) return;
+    entries.push({ document_id: current.id, document_title: current.title, document_code: current.data.document_code, ...values });
+    const entry = document.createElement('article');
+    entry.className = 'panel knowledge-panel knowledge-draft';
+    entry.innerHTML = `<h3>${escape(current.title)} · ${escape(values.status)}</h3>
+      <p>${escape(values.requirement)}</p><p>${escape(values.gap)}</p>
+      <p>${escape([values.action, values.owner, values.due].filter(Boolean).join(' · '))}</p>`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '移除此条';
+    const saved = entries.at(-1);
+    remove.addEventListener('click', () => {
+      entries.splice(entries.indexOf(saved), 1);
+      entry.remove();
+      exportButton.disabled = entries.length === 0;
+      if (!entries.length) draft.innerHTML = '<p>尚未添加条目。</p>';
+    });
+    entry.append(remove);
+    if (entries.length === 1) draft.replaceChildren();
+    draft.append(entry);
+    exportButton.disabled = false;
+    form.reset();
+  });
+  exportButton.addEventListener('click', () => downloadDraft(entries));
+  await showSource();
+}
+
+if (product === 'wiki') selectWikiMenu();
+
+try {
+  const { nodes } = await getJSON('/api/knowledge');
+  if (product === 'wiki') await renderWiki(nodes);
+  else await renderInsight(nodes);
+} catch (error) {
+  workspace.innerHTML = heading(error.message === 'HTTP 404' ? '未找到该知识节点' : '共享知识暂时无法读取', '可返回工作台重新查询。')
+    + `<a href="/reg${product}">返回工作台</a>`;
+}

@@ -4,14 +4,22 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse/sync';
 import { generateAiReport } from './report-ai.mjs';
+import { createModelProfiles } from './model-profile.mjs';
+import { createKnowledge } from './knowledge.mjs';
+import { createRegWikiQA } from './regwiki-qa.mjs';
+import { allowOriginalDownload, createRegWikiRouter } from './regwiki-admin.mjs';
+import { corpusSourceFile, loadCorpusIndex, readCorpusBody } from './regwiki-corpus.mjs';
 
 const root = new URL('../', import.meta.url);
 const publicFiles = [
-  'index.html', 'app.js', 'ui-upgrade.js', 'trend-upgrade.js',
-  'home-upgrade.js', 'regulator-tabs.js', 'risk-cloud.js',
+  'index.html', 'reglens.html', 'regwiki.html', 'regwiki-admin.html', 'regwiki-admin.js', 'reginsight.html',
+  'reg-series.css', 'regwiki-viewer.html', 'regwiki-viewer.js', 'regwiki-viewer.css', 'reporting-directories.mjs', 'model-settings.html', 'model-settings.js', 'reg-knowledge.css', 'reg-knowledge.js', 'app.js', 'ui-upgrade.js', 'trend-upgrade.js',
+  'home-upgrade.js', 'regulator-tabs.js', 'risk-cloud.js', 'penalty-metrics.js', 'penalty-controls.js',
   'report.js', 'report-core.mjs', 'report.css',
   'styles.css', 'overrides.css', 'data/china-provinces.json',
-  'assets/reglens-logo.png',
+  'assets/reglens-logo.png', 'assets/reglens-cover.jpg',
+  'assets/regwiki-cover.jpg', 'assets/reginsight-cover.jpg',
+  'assets/regwiki-icon.svg', 'assets/reginsight-icon.svg',
 ];
 
 export const PENALTIES_QUERY = `
@@ -41,7 +49,7 @@ export const PENALTIES_QUERY = `
   ORDER BY published_date DESC, source_row_number
 `;
 
-export function createApp(pool) {
+export function createApp(pool, config = {}) {
   const app = express();
   let safeSeedRowsPromise;
   const safeSeedRows = () => readFile(new URL('../seeds/safe_penalties.csv', import.meta.url), 'utf8').then(text => parse(text, { bom: true, columns: true, skip_empty_lines: true })).then(rows => rows.map(({ seed_row_number, ...row }) => row));
@@ -59,14 +67,21 @@ export function createApp(pool) {
       .then(rows => rows.map(({ seed_row_number, ...row }) => row));
     return seedRowsPromise;
   };
+  const knowledge = createKnowledge(pool, seedRows);
+  const answerRegWiki = createRegWikiQA(pool, knowledge, { fetchImpl: config.regwikiQaFetch });
+  const modelProfiles = createModelProfiles(pool, config.modelProfileDirectory);
   app.disable('x-powered-by');
   app.use(compression());
   app.use(express.json({ limit: '60kb' }));
+  app.use('/api/model-profile', modelProfiles.router);
+  app.use('/api/regwiki', createRegWikiRouter(pool, config));
 
   app.post('/api/report-insights', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
-      const analysis = await generateAiReport(req.body || {});
+      const profile = await modelProfiles.read(req);
+      if (!profile && !req.body?.apiKey) return res.status(409).json({ error: 'model_not_configured' });
+      const analysis = await generateAiReport({ ...req.body, ...profile }, config.reportAiFetch);
       res.json({ analysis });
     } catch (error) {
       const reason = String(error.message || 'unknown');
@@ -156,7 +171,87 @@ export function createApp(pool) {
     }
   });
 
-  app.get('/', (_req, res) => res.sendFile(fileURLToPath(new URL('../index.html', import.meta.url))));
+  app.post('/api/knowledge/ask', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const profile = req.body?.retrievalOnly === true ? null : await modelProfiles.read(req);
+      const input = req.body?.retrievalOnly === true ? { ...req.body, apiKey: '', semantic: false } : { ...req.body, ...profile };
+      if (!profile && input.intent === 'internalization') return res.status(409).json({ error: 'model_not_configured' });
+      const answer = await answerRegWiki(input);
+      if (!answer) return res.status(400).json({ error: 'invalid_question_settings' });
+      res.json(answer);
+    } catch (error) {
+      console.error('RegWiki evidence retrieval failed:', error);
+      res.status(503).json({ error: 'knowledge_unavailable' });
+    }
+  });
+
+  app.get('/api/knowledge', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const { nodes } = await knowledge.catalog();
+      res.json({ source: pool ? 'postgresql' : 'seed', nodes });
+    } catch (error) {
+      console.error('Knowledge catalog failed:', error);
+      res.status(503).json({ error: 'knowledge_unavailable' });
+    }
+  });
+
+  app.get('/api/knowledge/documents/:id/content', async (req, res) => {
+    const { id } = req.params;
+    if (!/^[a-z0-9-]{1,80}$/.test(id)) return res.sendStatus(404);
+    try {
+      const body = await readCorpusBody(pool, id);
+      if (!body) return res.sendStatus(404);
+      res.json({ ...body, sourceDownloads: process.env.REGWIKI_SOURCE_DOWNLOADS === '1' });
+    } catch (error) {
+      console.error('RegWiki corpus content failed:', error);
+      res.status(503).json({ error: 'knowledge_unavailable' });
+    }
+  });
+
+  app.get('/api/knowledge/sources/:id/pdf', async (req, res) => {
+    const path = corpusSourceFile(req.params.id);
+    if (process.env.REGWIKI_SOURCE_DOWNLOADS !== '1' || !path) return res.sendStatus(404);
+    res.set('Cache-Control', 'private, no-store');
+    if (!await allowOriginalDownload(pool, req, 'source-' + req.params.id)) {
+      return res.status(403).json({ error: '下载原件需要管理员授权。' });
+    }
+    const { sources } = await loadCorpusIndex();
+    const source = sources.find(item => item.id === req.params.id);
+    if (!source) return res.sendStatus(404);
+    res.set('Content-Disposition', `inline; filename="${source.id}.pdf"; filename*=UTF-8''${encodeURIComponent(source.filename).replace(/['()]/g, char => '%' + char.charCodeAt(0).toString(16))}`);
+    res.sendFile(path);
+  });
+
+  app.get('/api/knowledge/penalties', async (req, res) => {
+    try {
+      const query = typeof req.query.q === 'string' ? req.query.q : '';
+      res.json({ nodes: await knowledge.searchPenalties(query) });
+    } catch (error) {
+      console.error('Knowledge penalty search failed:', error);
+      res.status(503).json({ error: 'knowledge_unavailable' });
+    }
+  });
+
+  app.get('/api/knowledge/graph/:id', async (req, res) => {
+    try {
+      const graph = await knowledge.graph(req.params.id);
+      if (!graph) return res.status(404).json({ error: 'knowledge_node_not_found' });
+      res.json(graph);
+    } catch (error) {
+      console.error('Knowledge graph failed:', error);
+      res.status(503).json({ error: 'knowledge_unavailable' });
+    }
+  });
+
+  app.get('/settings/model', (_req, res) => res.sendFile(fileURLToPath(new URL('model-settings.html', root))));
+  app.get('/regwiki/viewer', (_req, res) => res.sendFile(fileURLToPath(new URL('regwiki-viewer.html', root))));
+  app.get('/regwiki/admin', (_req, res) => res.sendFile(fileURLToPath(new URL('regwiki-admin.html', root))));
+  app.get('/', (_req, res) => res.sendFile(fileURLToPath(new URL('index.html', root))));
+  for (const product of ['reglens', 'regwiki', 'reginsight']) {
+    app.get(`/${product}`, (_req, res) => res.sendFile(fileURLToPath(new URL(`${product}.html`, root))));
+  }
   for (const name of publicFiles) {
     app.get(`/${name}`, (_req, res) => res.sendFile(fileURLToPath(new URL(name, root))));
   }

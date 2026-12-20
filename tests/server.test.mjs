@@ -36,7 +36,23 @@ test('API serves database rows and does not expose seed files', async () => {
     assert.equal(payload.rows[0]['机构大类'], '银行');
     assert.equal(payload.rows[0]['处罚对象'], '个人');
     assert(queries.includes(PENALTIES_QUERY));
-    assert.equal((await fetch(`${base}/`)).status, 200);
+    const pages = [
+      ['/', /金融监管与合规/],
+      ['/reglens', /id="overviewView"/],
+      ['/regwiki', /银行监管数据报送知识百科/],
+      ['/reginsight', /外规内化工作台/],
+    ];
+    for (const [path, heading] of pages) {
+      const page = await fetch(`${base}${path}`);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert.match(html, heading);
+      assert(html.includes(`href="${path}" aria-current="page"`));
+      for (const [destination] of pages) {
+        assert(html.includes(`href="${destination}"`));
+      }
+    }
+    assert.equal((await fetch(`${base}/reg-series.css`)).status, 200);
     assert.equal((await fetch(`${base}/data/china-provinces.json`)).status, 200);
     assert.equal((await fetch(`${base}/seeds/nfra_penalties.csv`)).status, 404);
   } finally {
@@ -67,7 +83,6 @@ test('API serves the seed snapshot when the database is not configured', async (
   }
 });
 
-
 test('PBOC seed API is separate from NFRA and rejects unknown regulators', async () => {
   const server = createApp(null).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -81,5 +96,10 @@ test('PBOC seed API is separate from NFRA and rejects unknown regulators', async
     assert(payload.rows.every(row => new URL(row['处罚书url']).hostname.endsWith('.pbc.gov.cn')));
     assert(payload.rows.every(row => row['处罚机关'].startsWith('中国人民银行'))); 
     assert.equal((await fetch(`${base}/api/penalties?regulator=invalid`)).status, 400);
+    const fields = await (await fetch(`${base}/api/pboc/notice-fields`)).json();
+    assert(fields.rows.length > 0);
+    assert(seed.every(record=>fields.rows.some(row=>row.notice_url===record['处罚书url'])));
+    assert(fields.rows.every(row => new URL(row.notice_url).hostname.endsWith('.pbc.gov.cn')));
+    assert(fields.rows.some(row => row.decision_date && row.disclosure_period));
   } finally { await new Promise(resolve => server.close(resolve)); }
 });

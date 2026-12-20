@@ -1,0 +1,992 @@
+{
+  "nodes": [
+    {
+      "id": "26b53b4d-e8a4-44e8-ac56-8eedd38f0a02",
+      "kind": "document",
+      "title": "商业银行资本管理办法",
+      "data": {
+        "summary": "构建差异化资本监管体系，明确资本计量、监督检查与信息披露要求。",
+        "document_code": "国家金融监督管理总局令 2023年第4号",
+        "issuing_agency": "国家金融监督管理总局",
+        "document_type": "部门规章",
+        "category": "资本监管",
+        "validity": "现行有效",
+        "publish_date": "2023-11-01",
+        "effective_date": "2024-01-01",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-001"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cd7c2165-d862-46dd-82bd-7fdf5e04f463",
+      "kind": "document",
+      "title": "银行业金融机构数据治理指引",
+      "data": {
+        "summary": "明确数据治理架构、数据管理、数据质量控制和监管数据管理要求。",
+        "document_code": "银保监发〔2018〕22号",
+        "issuing_agency": "原中国银行保险监督管理委员会",
+        "document_type": "规范性文件",
+        "category": "数据治理",
+        "validity": "现行有效",
+        "publish_date": "2018-05-21",
+        "effective_date": "2018-05-21",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-002"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a1496043-79e6-452d-a5df-db471ca02010",
+      "kind": "document",
+      "title": "商业银行流动性风险管理办法",
+      "data": {
+        "summary": "规定流动性风险管理体系、流动性风险监管指标和监督管理要求。",
+        "document_code": "中国银行保险监督管理委员会令 2018年第3号",
+        "issuing_agency": "原中国银行保险监督管理委员会",
+        "document_type": "部门规章",
+        "category": "流动性风险",
+        "validity": "现行有效",
+        "publish_date": "2018-05-23",
+        "effective_date": "2018-07-01",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-003"
+          }
+        ]
+      }
+    },
+    {
+      "id": "9a92fdcd-cc77-4a5f-983e-cfae8868763b",
+      "kind": "document",
+      "title": "商业银行大额风险暴露管理办法",
+      "data": {
+        "summary": "规范商业银行大额风险暴露管理，控制客户集中度风险。",
+        "document_code": "银保监会令 2018年第1号",
+        "issuing_agency": "原中国银行保险监督管理委员会",
+        "document_type": "部门规章",
+        "category": "信用风险",
+        "validity": "现行有效",
+        "publish_date": "2018-04-24",
+        "effective_date": "2018-07-01",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-004"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4f5fbf9d-7c26-4c03-a63a-62f570520078",
+      "kind": "document",
+      "title": "金融统计管理规定",
+      "data": {
+        "summary": "规范金融统计活动和金融统计资料管理。",
+        "document_code": "中国人民银行令〔2002〕第9号",
+        "issuing_agency": "中国人民银行",
+        "document_type": "部门规章",
+        "category": "金融统计",
+        "validity": "历史版本",
+        "publish_date": "2002-12-15",
+        "effective_date": "2002-12-15",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-005"
+          }
+        ]
+      }
+    },
+    {
+      "id": "8752eb45-515e-446b-ba7a-b2b2614e801f",
+      "kind": "document",
+      "title": "金融机构外汇业务数据报送规范",
+      "data": {
+        "summary": "明确金融机构外汇业务数据报送范围、频率、口径和质量要求。",
+        "document_code": "汇发〔2025〕18号",
+        "issuing_agency": "国家外汇管理局",
+        "document_type": "规范性文件",
+        "category": "外汇管理",
+        "validity": "现行有效",
+        "publish_date": "2025-06-18",
+        "effective_date": "2025-08-01",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-006"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4ddbc847-e222-464e-b513-69634439e738",
+      "kind": "document",
+      "title": "金融业数字化转型标准体系指南",
+      "data": {
+        "summary": "建立金融机构数字化转型标准体系，覆盖数据治理、技术架构与安全管理。",
+        "document_code": "金融标准〔2025〕12号",
+        "issuing_agency": "全国金融标准化技术委员会",
+        "document_type": "金融标准",
+        "category": "数据治理",
+        "validity": "现行有效",
+        "publish_date": "2025-04-12",
+        "effective_date": "2025-04-12",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-007"
+          }
+        ]
+      }
+    },
+    {
+      "id": "7b891ec4-e59a-4c05-ae50-a1fe4ff9d8b5",
+      "kind": "document",
+      "title": "国家数据基础制度建设指引",
+      "data": {
+        "summary": "从数据产权、流通交易、收益分配和安全治理等方面提出基础制度要求。",
+        "document_code": "政数〔2024〕6号",
+        "issuing_agency": "国务院相关部委",
+        "document_type": "政府文件",
+        "category": "数据治理",
+        "validity": "现行有效",
+        "publish_date": "2024-02-20",
+        "effective_date": "2024-02-20",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-008"
+          }
+        ]
+      }
+    },
+    {
+      "id": "13fe2e6d-800d-45f7-b5be-c52c654ff8b2",
+      "kind": "document",
+      "title": "银行业数据治理自律规范",
+      "data": {
+        "summary": "围绕数据治理组织、数据标准、数据质量和数据安全提出行业自律要求。",
+        "document_code": "银协发〔2024〕36号",
+        "issuing_agency": "中国银行业协会",
+        "document_type": "行业自律规范",
+        "category": "数据治理",
+        "validity": "现行有效",
+        "publish_date": "2024-08-20",
+        "effective_date": "2024-08-20",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-009"
+          }
+        ]
+      }
+    },
+    {
+      "id": "9eaf1278-6cb5-4107-a680-ff290b84d2b4",
+      "kind": "document",
+      "title": "金融数据安全技术规范",
+      "data": {
+        "summary": "规定金融数据分类分级、处理安全、共享使用和风险评估等技术要求。",
+        "document_code": "GB/T 42775-2023",
+        "issuing_agency": "国家标准化管理委员会",
+        "document_type": "国家标准",
+        "category": "数据安全",
+        "validity": "现行有效",
+        "publish_date": "2023-12-01",
+        "effective_date": "2024-07-01",
+        "versions": [
+          {
+            "version_no": "V1.0",
+            "source_url": "https://seed.bank-regulatory.local/DOC-010"
+          }
+        ]
+      }
+    },
+    {
+      "id": "9fa57105-3c98-4983-b7bb-2e6a24824f8f",
+      "kind": "system",
+      "title": "监管报送体系 A",
+      "data": {
+        "code": "SYS-A",
+        "description": "资本监管类报表"
+      }
+    },
+    {
+      "id": "a5108bae-cb71-4b1d-ab53-9ee2365b4a79",
+      "kind": "system",
+      "title": "监管报送体系 B",
+      "data": {
+        "code": "SYS-B",
+        "description": "风险监测类报表"
+      }
+    },
+    {
+      "id": "d02ef5fb-97b6-441f-88c3-850f09b1cc82",
+      "kind": "system",
+      "title": "金融统计体系",
+      "data": {
+        "code": "SYS-C",
+        "description": "金融统计类报表"
+      }
+    },
+    {
+      "id": "f15d58a3-ed7b-4832-bf25-7f9dcfc0327a",
+      "kind": "system",
+      "title": "监管报送体系 C",
+      "data": {
+        "code": "SYS-D",
+        "description": "客户风险类报表"
+      }
+    },
+    {
+      "id": "d32c85d1-d089-4458-a892-9dd7672390d0",
+      "kind": "report",
+      "title": "资本充足情况表（示例）",
+      "data": {
+        "code": "RPT-A01",
+        "frequency": "季报",
+        "report_type": "监管报表",
+        "versions": [
+          {
+            "version_no": "2026.1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b16558a0-6f9a-44db-b885-13e95b98fbb8",
+      "kind": "report",
+      "title": "流动性风险监测表（示例）",
+      "data": {
+        "code": "RPT-B01",
+        "frequency": "月报",
+        "report_type": "监管报表",
+        "versions": [
+          {
+            "version_no": "2026.2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "223fbf35-6201-44b1-818a-a2510ccb2f97",
+      "kind": "metric",
+      "title": "资本充足率",
+      "data": {
+        "code": "CAP-001",
+        "category": "资本监管",
+        "unit": "%",
+        "definition": "资本充足率的监管统计口径。",
+        "formula": "资本净额 / 风险加权资产 × 100%",
+        "requirement_text": ">= 8%",
+        "explanations": [
+          {
+            "question": "资本充足率如何理解？",
+            "answer": "资本充足率应按照商业银行资本管理办法的定义、适用范围和报送口径使用。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dc8023d3-f040-4340-b764-52665455ff17",
+      "kind": "metric",
+      "title": "核心一级资本充足率",
+      "data": {
+        "code": "CAP-002",
+        "category": "资本监管",
+        "unit": "%",
+        "definition": "核心一级资本充足率的监管统计口径。",
+        "formula": "核心一级资本净额 / 风险加权资产 × 100%",
+        "requirement_text": ">= 5%",
+        "explanations": [
+          {
+            "question": "核心一级资本充足率如何理解？",
+            "answer": "核心一级资本充足率应按照商业银行资本管理办法的定义、适用范围和报送口径使用。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e88a66ac-1fa5-40ac-8a1a-40f87db42ead",
+      "kind": "metric",
+      "title": "流动性覆盖率",
+      "data": {
+        "code": "LIQ-001",
+        "category": "流动性风险",
+        "unit": "%",
+        "definition": "流动性覆盖率的监管统计口径。",
+        "formula": "合格优质流动性资产 / 未来30日现金净流出量 × 100%",
+        "requirement_text": ">= 100%",
+        "explanations": [
+          {
+            "question": "流动性覆盖率如何理解？",
+            "answer": "流动性覆盖率应按照商业银行流动性风险管理办法的定义、适用范围和报送口径使用。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b6902829-f247-479f-910d-11199c782beb",
+      "kind": "metric",
+      "title": "净稳定资金比例",
+      "data": {
+        "code": "LIQ-002",
+        "category": "流动性风险",
+        "unit": "%",
+        "definition": "净稳定资金比例的监管统计口径。",
+        "formula": "可用的稳定资金 / 所需的稳定资金 × 100%",
+        "requirement_text": ">= 100%",
+        "explanations": [
+          {
+            "question": "净稳定资金比例如何理解？",
+            "answer": "净稳定资金比例应按照商业银行流动性风险管理办法的定义、适用范围和报送口径使用。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "42cd2a8f-2e6c-473f-81bc-b5dba6e77570",
+      "kind": "metric",
+      "title": "不良贷款率",
+      "data": {
+        "code": "CRD-001",
+        "category": "信用风险",
+        "unit": "%",
+        "definition": "不良贷款率的监管统计口径。",
+        "formula": "不良贷款余额 / 各项贷款余额 × 100%",
+        "requirement_text": "监测指标",
+        "explanations": [
+          {
+            "question": "不良贷款率如何理解？",
+            "answer": "不良贷款率应按照监管统计口径的定义、适用范围和报送口径使用。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "9f63a04b-dfa0-4a52-8482-ace19ef58330",
+      "kind": "term",
+      "title": "金融机构编码",
+      "data": {
+        "english_name": "Financial Institution Identifier",
+        "term_type": "国家标准",
+        "category": "基础数据",
+        "definition": "用于唯一标识金融机构及其分支机构的标准化编码体系。"
+      }
+    },
+    {
+      "id": "5ce80114-f67e-4239-9517-a142ed7ee5ae",
+      "kind": "term",
+      "title": "金融工具统计分类",
+      "data": {
+        "english_name": "Classification of Financial Instruments",
+        "term_type": "国家标准",
+        "category": "金融统计",
+        "definition": "按照金融工具的法律属性、流动性和风险特征形成的统一统计分类。"
+      }
+    },
+    {
+      "id": "e83a0c81-8617-4fa0-8565-80a0353e150c",
+      "kind": "term",
+      "title": "数据元",
+      "data": {
+        "english_name": "Data Element",
+        "term_type": "国家标准",
+        "category": "数据治理",
+        "definition": "由一组属性规定其定义、标识、表示和允许值的数据单元。"
+      }
+    },
+    {
+      "id": "014ab313-02bd-4580-b157-2a10d6222ae4",
+      "kind": "term",
+      "title": "监管数据",
+      "data": {
+        "english_name": "Regulatory Data",
+        "term_type": "行业标准",
+        "category": "数据治理",
+        "definition": "银行业金融机构按照监管要求向监管部门报送的数据。"
+      }
+    },
+    {
+      "id": "91818240-37dd-42ff-978c-2c2b03fb32bb",
+      "kind": "term",
+      "title": "客户统一标识",
+      "data": {
+        "english_name": "Unified Customer Identifier",
+        "term_type": "行业标准",
+        "category": "客户管理",
+        "definition": "在银行业务系统中用于统一识别同一客户主体的行业数据标识。"
+      }
+    },
+    {
+      "id": "e1bc5e05-db49-42cf-8780-c4240ecbe333",
+      "kind": "term",
+      "title": "大额风险暴露",
+      "data": {
+        "english_name": "Large Exposure",
+        "term_type": "行业标准",
+        "category": "信用风险",
+        "definition": "商业银行对单一客户或一组关联客户超过一定比例的信用风险暴露。"
+      }
+    },
+    {
+      "id": "df2df2cf-32dd-4b12-abae-3e0ae8ee8c66",
+      "kind": "term",
+      "title": "核心一级资本充足率",
+      "data": {
+        "english_name": "CET1 Capital Adequacy Ratio",
+        "term_type": "监管指标",
+        "category": "资本监管",
+        "definition": "核心一级资本净额与风险加权资产之间的比率。"
+      }
+    },
+    {
+      "id": "432e1ada-14ac-45f6-89b2-cbf57c1262b9",
+      "kind": "term",
+      "title": "流动性覆盖率",
+      "data": {
+        "english_name": "Liquidity Coverage Ratio, LCR",
+        "term_type": "监管指标",
+        "category": "流动性风险",
+        "definition": "合格优质流动性资产与未来30日现金净流出量的比率。"
+      }
+    },
+    {
+      "id": "58d7d0bc-a4f4-47ba-bed6-8bcf8c1768c1",
+      "kind": "term",
+      "title": "风险加权资产",
+      "data": {
+        "english_name": "Risk-weighted Assets, RWA",
+        "term_type": "监管指标",
+        "category": "资本监管",
+        "definition": "按照信用风险、市场风险和操作风险计量规则计算的风险资产总额。"
+      }
+    },
+    {
+      "id": "1466f887-2001-4387-9dbc-bbcab3c9f591",
+      "kind": "institution",
+      "title": "中国工商银行股份有限公司",
+      "data": {
+        "short_name": "工商银行",
+        "institution_type": "国有大型商业银行",
+        "region": "北京"
+      }
+    },
+    {
+      "id": "0187f57e-8f23-4ecf-a8c6-f2a8f1614a2f",
+      "kind": "institution",
+      "title": "招商银行股份有限公司",
+      "data": {
+        "short_name": "招商银行",
+        "institution_type": "股份制商业银行",
+        "region": "广东"
+      }
+    },
+    {
+      "id": "7eceb68b-931d-44bb-8704-46240666c986",
+      "kind": "institution",
+      "title": "北京银行股份有限公司",
+      "data": {
+        "short_name": "北京银行",
+        "institution_type": "城市商业银行",
+        "region": "北京"
+      }
+    },
+    {
+      "id": "a876c0e3-486a-4397-891f-12830eb9cef8",
+      "kind": "institution",
+      "title": "上海农村商业银行股份有限公司",
+      "data": {
+        "short_name": "沪农商行",
+        "institution_type": "农村商业银行",
+        "region": "上海"
+      }
+    },
+    {
+      "id": "65fe6ea0-ed96-4392-b866-288a588ee2cf",
+      "kind": "institution",
+      "title": "汇丰银行（中国）有限公司",
+      "data": {
+        "short_name": "汇丰中国",
+        "institution_type": "外资法人银行",
+        "region": "上海"
+      }
+    },
+    {
+      "id": "6528abc7-6366-4b98-8e62-bd0c280996bd",
+      "kind": "annual",
+      "title": "中国工商银行股份有限公司 2025 年年度报告",
+      "data": {
+        "report_year": 2025,
+        "report_type": "年度报告",
+        "publish_date": "2026-03-27",
+        "region": "北京",
+        "disclosure_status": "已披露"
+      }
+    },
+    {
+      "id": "f05da005-b826-452b-810d-6d6c2e679aaf",
+      "kind": "annual",
+      "title": "招商银行股份有限公司 2025 年年度报告",
+      "data": {
+        "report_year": 2025,
+        "report_type": "年度报告",
+        "publish_date": "2026-03-27",
+        "region": "广东",
+        "disclosure_status": "已披露"
+      }
+    },
+    {
+      "id": "551d6872-a675-4237-a067-9980cc70cb5b",
+      "kind": "annual",
+      "title": "北京银行股份有限公司 2025 年年度报告",
+      "data": {
+        "report_year": 2025,
+        "report_type": "年度报告",
+        "publish_date": "2026-03-27",
+        "region": "北京",
+        "disclosure_status": "已披露"
+      }
+    },
+    {
+      "id": "e88f5049-7971-4173-9b44-0b17c6f3ae63",
+      "kind": "annual",
+      "title": "上海农村商业银行股份有限公司 2025 年年度报告",
+      "data": {
+        "report_year": 2025,
+        "report_type": "年度报告",
+        "publish_date": "2026-03-27",
+        "region": "上海",
+        "disclosure_status": "已披露"
+      }
+    },
+    {
+      "id": "93550149-cd1f-46e0-aa8c-116c081236ae",
+      "kind": "topic",
+      "title": "五篇大文章",
+      "data": {
+        "category": "重点专题",
+        "description": "围绕科技金融、绿色金融、普惠金融、养老金融和数字金融，梳理监管要求与落地实践。"
+      }
+    },
+    {
+      "id": "9d44c9b5-f3b7-4cdd-93b7-7d3923ec09cf",
+      "kind": "topic",
+      "title": "AI 治理",
+      "data": {
+        "category": "数字金融",
+        "description": "聚焦人工智能在银行业的应用边界、模型风险、数据安全和责任治理。"
+      }
+    },
+    {
+      "id": "2e04649c-79cd-4fbe-9161-e544158072c4",
+      "kind": "topic",
+      "title": "资本新规",
+      "data": {
+        "category": "资本监管",
+        "description": "跟踪资本计量、风险加权资产、信息披露及报表填报的最新变化。"
+      }
+    },
+    {
+      "id": "framework-DCMM",
+      "kind": "framework",
+      "title": "数据管理能力成熟度评估（DCMM）",
+      "data": {
+        "description": "参考 DCMM 数据管理能力成熟度评估框架，展示能力域、能力项和五级能力等级。",
+        "domains": [
+          [
+            "1.数据战略",
+            [
+              "1.1 数据战略规划",
+              "1.2 数据战略实施",
+              "1.3 数据战略评估"
+            ]
+          ],
+          [
+            "2.数据治理",
+            [
+              "2.1 数据治理组织",
+              "2.2 数据制度建设",
+              "2.3 数据文化建设"
+            ]
+          ],
+          [
+            "3.数据架构",
+            [
+              "3.1 数据模型",
+              "3.2 数据分布",
+              "3.3 数据集成与共享",
+              "3.4 元数据管理"
+            ]
+          ],
+          [
+            "4.数据资产",
+            [
+              "4.1 权属管理",
+              "4.2 价值评估",
+              "4.3 资产运营"
+            ]
+          ],
+          [
+            "5.数据标准",
+            [
+              "5.1 业务术语",
+              "5.2 主数据",
+              "5.3 参考数据",
+              "5.4 数据元",
+              "5.5 指标数据"
+            ]
+          ],
+          [
+            "6.数据质量",
+            [
+              "6.1 数据质量需求",
+              "6.2 数据质量检查",
+              "6.3 数据质量分析",
+              "6.4 数据质量提升"
+            ]
+          ],
+          [
+            "7.数据安全",
+            [
+              "7.1 数据合规管理",
+              "7.2 数据安全防护",
+              "7.3 数据安全审计"
+            ]
+          ],
+          [
+            "8.数据生存周期",
+            [
+              "8.1 数据需求",
+              "8.2 数据设计与开发",
+              "8.3 数据运维",
+              "8.4 数据退役"
+            ]
+          ],
+          [
+            "9.数据应用流通",
+            [
+              "9.1 数据应用",
+              "9.2 外部数据管理",
+              "9.3 数据开放",
+              "9.4 数据服务"
+            ]
+          ]
+        ],
+        "levels": [
+          [
+            "L1",
+            "初始级",
+            "识别数据管理目标和范围"
+          ],
+          [
+            "L2",
+            "受管理级",
+            "形成部门级任务和计划"
+          ],
+          [
+            "L3",
+            "稳健级",
+            "建立组织级体系并持续执行"
+          ],
+          [
+            "L4",
+            "量化管理级",
+            "设定指标并量化跟踪改进"
+          ],
+          [
+            "L5",
+            "优化级",
+            "形成行业最佳实践"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "framework-regulatory",
+      "kind": "framework",
+      "title": "监管数据管理能力评价框架",
+      "data": {
+        "description": "参考监管数据管理评价指标体系，展示整体机制、报送管理和日常质量管控三类框架。",
+        "domains": [
+          [
+            "1.整体机制保障",
+            [
+              "1.1 组织架构",
+              "1.2 人员保障",
+              "1.3 资金预算",
+              "1.4 制度保障",
+              "1.5 系统保障",
+              "1.6 绩效考核",
+              "1.7 数据标准管理体系",
+              "1.8 质量管理流程"
+            ]
+          ],
+          [
+            "2.报送管理体系",
+            [
+              "2.1 口径管理",
+              "2.2 职责分工",
+              "2.3 报送制度",
+              "2.4 报送流程",
+              "2.5 新产品新业务管理能力",
+              "2.7 溯源管理",
+              "2.8 质量规则",
+              "2.9 系统支撑",
+              "2.10 整改机制"
+            ]
+          ],
+          [
+            "3.日常报送质量管控",
+            [
+              "3.1 重大变动报备执行情况",
+              "3.2 常态化质量监控",
+              "3.3 数据补录管理",
+              "3.4 主要部门日常参与情况",
+              "3.5 事后监督管理机制"
+            ]
+          ]
+        ],
+        "levels": [
+          [
+            "结果类指标",
+            "结果类",
+            "反映监管数据质量和报送结果"
+          ],
+          [
+            "权重类指标",
+            "权重类",
+            "按指标权重和计算方法评价"
+          ],
+          [
+            "定性类指标",
+            "定性类",
+            "按评价说明和管理机制判断"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "constraint-1",
+      "kind": "constraint",
+      "title": "不得通过违规展期、借新还旧等方式掩盖资产质量",
+      "data": {
+        "category": "授信管理",
+        "constraint_type": "禁止事项",
+        "basis": "贷款风险分类相关制度"
+      }
+    },
+    {
+      "id": "constraint-2",
+      "kind": "constraint",
+      "title": "对单一客户或集团客户风险暴露不得超过监管比例上限",
+      "data": {
+        "category": "集中度风险",
+        "constraint_type": "限制事项",
+        "basis": "商业银行大额风险暴露管理办法"
+      }
+    },
+    {
+      "id": "constraint-3",
+      "kind": "constraint",
+      "title": "重大关联交易应履行审议、披露和报告程序",
+      "data": {
+        "category": "关联交易",
+        "constraint_type": "程序要求",
+        "basis": "银行保险机构关联交易管理办法"
+      }
+    },
+    {
+      "id": "constraint-4",
+      "kind": "constraint",
+      "title": "应按规定披露资本构成、风险加权资产和资本充足率信息",
+      "data": {
+        "category": "资本监管",
+        "constraint_type": "披露要求",
+        "basis": "商业银行资本管理办法"
+      }
+    },
+    {
+      "id": "quality-1",
+      "kind": "quality",
+      "title": "跨表一致性",
+      "data": {
+        "description": "旧版 RegWiki 质量问题示例。",
+        "severity": "高"
+      }
+    },
+    {
+      "id": "quality-2",
+      "kind": "quality",
+      "title": "字段口径偏差",
+      "data": {
+        "description": "旧版 RegWiki 质量问题示例。",
+        "severity": "高"
+      }
+    },
+    {
+      "id": "quality-3",
+      "kind": "quality",
+      "title": "必填项缺失",
+      "data": {
+        "description": "旧版 RegWiki 质量问题示例。",
+        "severity": "中"
+      }
+    },
+    {
+      "id": "quality-4",
+      "kind": "quality",
+      "title": "维度成员错误",
+      "data": {
+        "description": "旧版 RegWiki 质量问题示例。",
+        "severity": "中"
+      }
+    },
+    {
+      "id": "quality-5",
+      "kind": "quality",
+      "title": "跨期异常波动",
+      "data": {
+        "description": "旧版 RegWiki 质量问题示例。",
+        "severity": "低"
+      }
+    },
+    {
+      "id": "fcd01051-5d81-4d6a-8be5-3a3751670fc5",
+      "kind": "report",
+      "title": "金融统计基础表（示例）",
+      "data": {
+        "code": "RPT-C01",
+        "frequency": "月报",
+        "report_type": "监管报表",
+        "publication": "旧版示例草稿",
+        "versions": [
+          {
+            "version_no": "2026.1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "464f6a6c-7629-4ee6-860f-91845b2cab7a",
+      "kind": "report",
+      "title": "客户风险监测表（示例）",
+      "data": {
+        "code": "RPT-D01",
+        "frequency": "季报",
+        "report_type": "监管报表",
+        "publication": "旧版示例草稿",
+        "versions": [
+          {
+            "version_no": "2025.3"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "d32c85d1-d089-4458-a892-9dd7672390d0",
+      "target": "9fa57105-3c98-4983-b7bb-2e6a24824f8f",
+      "relation": "所属报送体系"
+    },
+    {
+      "source": "b16558a0-6f9a-44db-b885-13e95b98fbb8",
+      "target": "a5108bae-cb71-4b1d-ab53-9ee2365b4a79",
+      "relation": "所属报送体系"
+    },
+    {
+      "source": "223fbf35-6201-44b1-818a-a2510ccb2f97",
+      "target": "26b53b4d-e8a4-44e8-ac56-8eedd38f0a02",
+      "relation": "指标制度依据"
+    },
+    {
+      "source": "dc8023d3-f040-4340-b764-52665455ff17",
+      "target": "26b53b4d-e8a4-44e8-ac56-8eedd38f0a02",
+      "relation": "指标制度依据"
+    },
+    {
+      "source": "e88a66ac-1fa5-40ac-8a1a-40f87db42ead",
+      "target": "a1496043-79e6-452d-a5df-db471ca02010",
+      "relation": "指标制度依据"
+    },
+    {
+      "source": "b6902829-f247-479f-910d-11199c782beb",
+      "target": "a1496043-79e6-452d-a5df-db471ca02010",
+      "relation": "指标制度依据"
+    },
+    {
+      "source": "014ab313-02bd-4580-b157-2a10d6222ae4",
+      "target": "cd7c2165-d862-46dd-82bd-7fdf5e04f463",
+      "relation": "术语制度出处"
+    },
+    {
+      "source": "e1bc5e05-db49-42cf-8780-c4240ecbe333",
+      "target": "9a92fdcd-cc77-4a5f-983e-cfae8868763b",
+      "relation": "术语制度出处"
+    },
+    {
+      "source": "df2df2cf-32dd-4b12-abae-3e0ae8ee8c66",
+      "target": "26b53b4d-e8a4-44e8-ac56-8eedd38f0a02",
+      "relation": "术语制度出处"
+    },
+    {
+      "source": "432e1ada-14ac-45f6-89b2-cbf57c1262b9",
+      "target": "a1496043-79e6-452d-a5df-db471ca02010",
+      "relation": "术语制度出处"
+    },
+    {
+      "source": "58d7d0bc-a4f4-47ba-bed6-8bcf8c1768c1",
+      "target": "26b53b4d-e8a4-44e8-ac56-8eedd38f0a02",
+      "relation": "术语制度出处"
+    },
+    {
+      "source": "6528abc7-6366-4b98-8e62-bd0c280996bd",
+      "target": "1466f887-2001-4387-9dbc-bbcab3c9f591",
+      "relation": "披露机构"
+    },
+    {
+      "source": "f05da005-b826-452b-810d-6d6c2e679aaf",
+      "target": "0187f57e-8f23-4ecf-a8c6-f2a8f1614a2f",
+      "relation": "披露机构"
+    },
+    {
+      "source": "551d6872-a675-4237-a067-9980cc70cb5b",
+      "target": "7eceb68b-931d-44bb-8704-46240666c986",
+      "relation": "披露机构"
+    },
+    {
+      "source": "e88f5049-7971-4173-9b44-0b17c6f3ae63",
+      "target": "a876c0e3-486a-4397-891f-12830eb9cef8",
+      "relation": "披露机构"
+    },
+    {
+      "source": "constraint-2",
+      "target": "9a92fdcd-cc77-4a5f-983e-cfae8868763b",
+      "relation": "原型列明依据（待复核）"
+    },
+    {
+      "source": "constraint-4",
+      "target": "26b53b4d-e8a4-44e8-ac56-8eedd38f0a02",
+      "relation": "原型列明依据（待复核）"
+    },
+    {
+      "source": "fcd01051-5d81-4d6a-8be5-3a3751670fc5",
+      "target": "d02ef5fb-97b6-441f-88c3-850f09b1cc82",
+      "relation": "所属报送体系"
+    },
+    {
+      "source": "464f6a6c-7629-4ee6-860f-91845b2cab7a",
+      "target": "f15d58a3-ed7b-4832-bf25-7f9dcfc0327a",
+      "relation": "所属报送体系"
+    }
+  ]
+}

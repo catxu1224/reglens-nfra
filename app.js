@@ -1,4 +1,4 @@
-if(location.protocol==='file:'){location.replace('http://localhost:4173/');}
+if(location.protocol==='file:'){location.replace('http://localhost:4173/reglens');}
 const REGULATOR=(['pboc','safe'].includes(new URLSearchParams(location.search).get('regulator'))?new URLSearchParams(location.search).get('regulator'):'nfra');
 const SOURCE='/api/penalties?regulator='+REGULATOR;
 const DATA_START='2024-01-01';
@@ -80,7 +80,7 @@ function renderThemes(){const rows=filtered;const cards=[['合规风险点','ris
 function renderCases(){const top=[...filtered].sort((a,b)=>b.amount-a.amount).slice(0,8);$('#caseGrid').innerHTML=top.map((r,i)=>`<article class="case-card"><div class="case-num">${String(i+1).padStart(2,'0')}</div><div><h3>${escapeHtml(r.company)}</h3><p>${escapeHtml(r.decision||r.violation||'—')}</p><span class="tag">${money(r.amount)}</span><button type="button" class="case-open" data-case-id="${r.index}">查看处罚详情 ↗</button></div></article>`).join('')||'<p class="subtitle">暂无案例</p>'}
 function renderQuality(){
  const absent=value=>!value||['未识别','其他/未识别'].includes(value);
- const cards=[['数据条数',records.length,'已加载的全部记录'],['机构类型待识别',records.filter(r=>absent(r.raw['机构类型'])).length,'以原始字段为准'],['地区待识别',records.filter(r=>absent(r.raw['地区'])).length,'未知地区保留为待识别'],['风险点待识别',records.filter(r=>absent(r.raw['合规风险点'])).length,'未命中分类规则的记录'],['处罚依据未披露',records.filter(r=>!r.raw['处罚依据']).length,'原公告未提供时留空'],['金额未解析',records.filter(r=>!r.raw['处罚金额']).length,'警告等非金额处罚可能没有金额']];
+ const cards=[['数据条数',records.length,'已加载的全部记录'],['机构类型待识别',records.filter(r=>absent(r.raw['机构类型'])).length,'以原始字段为准'],['地区待识别',records.filter(r=>absent(r.raw['地区'])).length,'未知地区保留为待识别'],['风险点待识别',records.filter(r=>absent(r.raw['合规风险点'])).length,'未命中分类规则的记录'],['处罚依据未披露',records.filter(r=>!r.raw['处罚依据']).length,'来源材料未提供或待核实时留空'],['金额未解析',records.filter(r=>!r.raw['处罚金额']).length,'警告等非金额处罚可能没有金额']];
  $('#qualityGrid').innerHTML=cards.map(([label,count,note],i)=>`<article class="quality-card ${i&&count?'warn-card':''}"><span class="quality-status">${i===0?'已加载':count?'需复核':'完整'}</span><h3>${label}</h3><div class="big">${count.toLocaleString()} 条</div><p>${note}</p></article>`).join('');
 }
 
@@ -89,11 +89,52 @@ function openDrawer(id){
   const title=r.audience==='个人'&&r.person?r.person:r.company;
   $('#drawerContent').innerHTML=`<p class="eyebrow">PENALTY RECORD</p><h2 class="drawer-title">${escapeHtml(title)}</h2><div class="drawer-meta"><div class="meta-item"><label>处罚对象 · 被处罚个人</label><div>${escapeHtml(r.audience||'未识别')} · ${escapeHtml(r.person||'—')}</div></div><div class="meta-item"><label>被处罚单位 · 分行</label><div>${escapeHtml(r.company)} · ${escapeHtml(r.branch||'—')}</div></div><div class="meta-item"><label>机构类型 · 地区</label><div>${escapeHtml(r.institutionType)} · ${escapeHtml(r.region)}</div></div><div class="meta-item"><label>风险点 · 案由 · 类型</label><div>${escapeHtml(r.risk)} · ${escapeHtml(r.cause)} · ${escapeHtml(r.type)}</div></div><div class="meta-item"><label>文号 · 处罚机关</label><div>${escapeHtml(r.decisionNo||'待补')} · ${escapeHtml(r.authority||'—')}</div></div><div class="meta-item"><label>发布日期</label><div>${escapeHtml(r.published||'—')}</div></div></div><div class="drawer-quote"><b>违法违规事实</b><br>${escapeHtml(r.violation||'—')}</div><div class="drawer-quote"><b>处罚决定</b><br>${escapeHtml(r.decision||'—')}</div>${r.legal?`<div class="drawer-quote"><b>处罚依据</b><br>${escapeHtml(r.legal)}</div>`:''}${r.url?`<a class="drawer-link" href="${escapeHtml(r.url)}" target="_blank" rel="noreferrer">打开官方处罚书 ↗</a>`:''}`;
   $('#drawer').classList.add('open');
-  if(REGULATOR==='pboc') renderPbocNoticeFields(r);
+  if (REGULATOR==='pboc') renderPbocNoticeFields(r);
+  else if (/^[a-f0-9]{64}$/.test(r.raw.source_key || '')) loadPenaltyKnowledge(r.raw.source_key);
+}
+
+async function loadPenaltyKnowledge(sourceKey) {
+  const related = document.createElement('div');
+  related.className = 'drawer-quote';
+  related.textContent = '正在查找共享制度依据…';
+  $('#drawerContent').append(related);
+  try {
+    const response = await fetch(`/api/knowledge/graph/${sourceKey}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const graph = await response.json();
+    const documents = graph.nodes.filter(node => node.kind === 'document');
+    related.textContent = documents.length ? '知识库已匹配的制度依据' : '共享知识库暂未收录此罚单明确引用的制度。';
+    for (const { id, title } of documents) {
+      const link = document.createElement('a');
+      link.className = 'drawer-link';
+      link.href = `/regwiki?view=document&id=${encodeURIComponent(id)}`;
+      link.textContent = title;
+      related.append(link);
+    }
+    const graphLink = document.createElement('a');
+    graphLink.className = 'drawer-link';
+    graphLink.href = `/regwiki?view=graph&id=${sourceKey}`;
+    graphLink.textContent = '查看共享知识图谱';
+    related.append(graphLink);
+  } catch {
+    related.textContent = '共享制度依据暂时无法读取。';
+  }
 }
 function bind(){document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));$('#detailSearch').addEventListener('input',applyDetail);$('#detailsBody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)openDrawer(tr.dataset.id)});$('#closeDrawer').addEventListener('click',()=>$('#drawer').classList.remove('open'));$('.drawer-backdrop').addEventListener('click',()=>$('#drawer').classList.remove('open'));$('#detailPrev').addEventListener('click',()=>{if(detailPage>1){detailPage--;renderDetailTable()}});$('#detailNext').addEventListener('click',()=>{if(detailPage<Math.ceil(detailFiltered.length/pageSize)){detailPage++;renderDetailTable()}});$('#exportBtn').addEventListener('click',()=>{const rows=detailFiltered;if(!rows.length)return;const head=Object.keys(rows[0]?.raw||{});const csv=[head.join(','),...rows.map(r=>head.map(k=>`"${String(r.raw[k]||'').replaceAll('"','""')}"`).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=REGULATOR+'-penalties-filtered.csv';a.click();URL.revokeObjectURL(a.href)});$('#csvInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(buf=>loadText(decodeCsv(buf)))});window.addEventListener('resize',()=>drawTrend(filtered))}
 function loadRows(parsed){records=parsed.map(normalize).filter(r=>(REGULATOR==='safe'&&!r.published)||(r.published>=DATA_START&&r.published<=todayChina()));refreshFilters();filtered=selectedRows();renderDashboard();applyDetail();document.dispatchEvent(new CustomEvent('penalties:loaded'))}
 function loadText(text){loadRows(parseCSVText(text))}
 bind();
-fetch('data/china-provinces.json').then(r=>r.json()).then(g=>{geoFeatures=(g.features||[]).filter(f=>f.properties?.name).map(f=>f.properties.name==='海南省'?{...f,geometry:{...f.geometry,coordinates:f.geometry.coordinates.filter(poly=>poly.some(ring=>ring.some(pt=>pt[1]>=18)))}}:f);renderMap(filtered)}).catch(()=>{});
-fetch(SOURCE,{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error(`API ${response.status}`);return response.json()}).then(payload=>{if(!Array.isArray(payload.rows))throw new Error('Invalid API response');document.getElementById('sourceLabel').textContent=payload.source==='postgresql'?'PostgreSQL':'种子数据';loadRows(payload.rows)}).catch(error=>{console.error('处罚数据加载失败',error);document.getElementById('sourceLabel').textContent='读取失败';document.getElementById('asOfLabel').textContent='处罚数据读取失败';document.getElementById('insights').textContent='处罚数据暂时无法读取，请检查服务和数据源状态。'});
+fetch('/data/china-provinces.json').then(r=>r.json()).then(g=>{geoFeatures=(g.features||[]).filter(f=>f.properties?.name).map(f=>f.properties.name==='海南省'?{...f,geometry:{...f.geometry,coordinates:f.geometry.coordinates.filter(poly=>poly.some(ring=>ring.some(pt=>pt[1]>=18)))}}:f);renderMap(filtered)}).catch(()=>{});
+fetch(SOURCE,{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error(`API ${response.status}`);return response.json()}).then(payload=>{if(!Array.isArray(payload.rows))throw new Error('Invalid API response');document.getElementById('sourceLabel').textContent=payload.source==='postgresql'?'PostgreSQL':'种子数据';loadRows(payload.rows);
+  const caseKey = new URLSearchParams(location.search).get('case');
+  const linkedCase = caseKey && records.find(row => row.raw.source_key === caseKey);
+  if (linkedCase) {
+    showView('details');
+    openDrawer(linkedCase.index);
+  } else if (caseKey) {
+    showView('details');
+    const notice = document.createElement('p');
+    notice.setAttribute('role', 'status');
+    notice.textContent = '该处罚记录不在当前 RegLens 数据范围内。';
+    $('#detailsView').prepend(notice);
+  }}).catch(error=>{console.error('处罚数据加载失败',error);document.getElementById('sourceLabel').textContent='读取失败';document.getElementById('asOfLabel').textContent='处罚数据读取失败';document.getElementById('insights').textContent='处罚数据暂时无法读取，请检查服务和数据源状态。'});

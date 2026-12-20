@@ -1,3 +1,4 @@
+import { modelErrorMessage, modelProviderNames, readModelProfile } from './model-settings.js?v=2';
 import { aiInput, buildReportModel } from './report-core.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -74,24 +75,24 @@ function renderReport(model, ai = null, aiError = '') {
   $('#reportStatus').textContent = ai ? `已生成 · ${comma(model.count)} 条记录 · ${model.period}` : aiError || `模型正在分析 ${comma(model.count)} 条记录…`;
 }
 
-const defaultModels = { deepseek: 'deepseek-flash', qwen: 'qwen-plus' };
-const providerNames = { deepseek: 'DeepSeek', qwen: '千问' };
-let aiConfig = { provider: 'deepseek', region: 'beijing', model: defaultModels.deepseek, apiKey: '' };
+const modelSettingsUrl = '/settings/model?return=%2Freglens';
 let generating = false;
-function openAiSettings(autoGenerate = false) {
-  $('#aiProvider').value = aiConfig.provider;
-  $('#aiRegion').value = aiConfig.region;
-  $('#aiModel').value = aiConfig.model;
-  $('#aiKey').value = '';
-  $('#aiKey').required = !aiConfig.apiKey;
-  $('#aiRegionGroup').hidden = aiConfig.provider !== 'qwen';
-  $('#aiSettings').dataset.autoGenerate = String(autoGenerate);
-  $('#aiSettings').showModal();
-  $('#aiKey').focus();
+
+async function updateModelStatus() {
+  const status = $('#aiSettingsStatus');
+  try {
+    const profile = await readModelProfile();
+    if (profile.configured) {
+      status.textContent = `共享模型 ${modelProviderNames[profile.provider]} · ${profile.model}`;
+      return;
+    }
+    status.innerHTML = `尚未配置共享模型。<a href="${modelSettingsUrl}">前往模型设置</a>`;
+  } catch {
+    status.textContent = '共享模型配置暂时无法读取。';
+  }
 }
 
 async function generateReport() {
-  if (!aiConfig.apiKey) return openAiSettings(true);
   if (generating) return;
   const state = window.getReglensReportState?.();
   if (!state?.rows.length) { $('#reportStatus').textContent = '当前筛选范围没有处罚记录，请调整筛选条件。'; window.showView('report'); return; }
@@ -103,13 +104,17 @@ async function generateReport() {
   window.showView('report');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   try {
-    const response = await fetch('/api/report-insights', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: aiConfig.provider, region: aiConfig.region, model: aiConfig.model, apiKey: aiConfig.apiKey, report: aiInput(model) }) });
+    const response = await fetch('/api/report-insights', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ report: aiInput(model) }) });
     const payload = await response.json();
+    if (payload.error === 'model_not_configured') {
+      renderReport(model, null, '请在模型设置中保存 API Key 后生成文字分析。');
+      $('#aiSettingsStatus').innerHTML = `尚未配置共享模型。<a href="${modelSettingsUrl}">前往模型设置</a>`;
+      return;
+    }
     if (!response.ok || !payload.analysis) throw new Error(payload.error || `HTTP ${response.status}`);
     renderReport(model, payload.analysis);
   } catch (error) {
-    const reason = /^(deepseek|qwen)_401$/.test(error.message) ? 'API Key 无效、地域不匹配或无权调用该模型。' : /^(deepseek|qwen)_429$/.test(error.message) ? '模型服务限流或额度不足。' : `模型生成失败（${error.message}）。请检查服务商、模型名称、Key 和网络后重试。`;
-    renderReport(model, null, reason);
+    renderReport(model, null, modelErrorMessage(error.message));
   } finally {
     generating = false;
     $('#generateReport').disabled = false;
@@ -120,24 +125,7 @@ async function generateReport() {
 $('#generateReport').addEventListener('click', generateReport);
 $('#regenerateReport').addEventListener('click', generateReport);
 $('#reportPrint').addEventListener('click', () => window.print());
-$('#openAiSettings').addEventListener('click', () => openAiSettings());
-$('#aiProvider').addEventListener('change', () => {
-  const provider = $('#aiProvider').value;
-  $('#aiModel').value = defaultModels[provider];
-  $('#aiRegionGroup').hidden = provider !== 'qwen';
-  $('#aiKey').value = '';
-  $('#aiKey').required = provider !== aiConfig.provider || !aiConfig.apiKey;
-});
-$('#closeAiSettings').addEventListener('click', () => $('#aiSettings').close());
-$('#cancelAiSettings').addEventListener('click', () => $('#aiSettings').close());
-$('#aiSettingsForm').addEventListener('submit', event => {
-  event.preventDefault();
-  const provider = $('#aiProvider').value;
-  aiConfig = { provider, region: $('#aiRegion').value, model: $('#aiModel').value.trim(), apiKey: $('#aiKey').value.trim() || (provider === aiConfig.provider ? aiConfig.apiKey : '') };
-  $('#aiKey').value = '';
-  $('#aiSettings').close();
-  $('#aiSettingsStatus').textContent = `已配置 ${providerNames[provider]} · ${aiConfig.model} · Key 仅在当前页面会话有效`;
-  if ($('#aiSettings').dataset.autoGenerate === 'true') generateReport();
-});
+window.addEventListener('pageshow', updateModelStatus);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updateModelStatus(); });
 document.addEventListener('penalties:loaded', () => { $('#generateReport').disabled = false; });
 if (['种子数据', 'PostgreSQL'].includes($('#sourceLabel').textContent)) $('#generateReport').disabled = false;

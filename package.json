@@ -10,6 +10,7 @@
     "start": "node server/index.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed.mjs",
+    "db:seed:regwiki": "node scripts/seed-regwiki.mjs",
     "seed:build": "node scripts/build-seed.mjs",
     "test": "node --test",
     "test:browser": "node scripts/smoke-report.mjs",
