@@ -1,6 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { indexRegWikiImport, parseUpload } from './regwiki-parser.mjs';
 import express from 'express';
 import { reportingDirectoryById, reportingFileTagNames } from '../reporting-directories.mjs';
 
@@ -25,40 +24,7 @@ const digest = value => createHash('sha256').update(value).digest();
 const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const validId = id => /^[a-zA-Z0-9-]{1,80}$/.test(id);
 const acceptableUrl = value => !value || URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol);
-const parserPath = fileURLToPath(new URL('../scripts/regwiki_parse.py', import.meta.url));
 const importKinds = { txt: 'document', pdf: 'document', docx: 'document', xlsx: 'report' };
-
-function parseUpload(file, format, options) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.env.REGWIKI_PYTHON || 'python3', ['-I', parserPath, `.${format}`, ...(options ? [JSON.stringify(options)] : [])], {
-      stdio: ['pipe', 'pipe', 'ignore'],
-    });
-    const timer = setTimeout(() => child.kill('SIGKILL'), 20000);
-    let output = '';
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', chunk => {
-      output += chunk;
-      if (output.length > 2 * 1024 * 1024) child.kill('SIGKILL');
-    });
-    child.stdin.on('error', () => {});
-    child.once('error', () => {
-      clearTimeout(timer);
-      reject(new Error('服务器无法启动文件解析器。'));
-    });
-    child.once('close', code => {
-      clearTimeout(timer);
-      if (code !== 0) return reject(new Error('解析未完成，请缩小文件后重试。'));
-      try {
-        const parsed = JSON.parse(output);
-        if (parsed.error) return reject(new Error(parsed.error));
-        resolve(parsed);
-      } catch {
-        reject(new Error('文件解析结果不可读。'));
-      }
-    });
-    child.stdin.end(file);
-  });
-}
 
 function validateDirectory(directory) {
   requireCondition(reportingDirectoryById.has(directory), 400, '请选择有效的报送体系目录。');
@@ -454,6 +420,8 @@ export function createRegWikiRouter(pool, { adminKey = process.env.REGWIKI_ADMIN
       await db.query("UPDATE regwiki_imports SET status = 'succeeded', draft_id = $2, summary = $3, finished_at = now() WHERE id = $1", [id, draftId, parsed.summary]);
       await audit(db, id, 'admin', 'import_succeeded');
     });
+    // Seed the retrieval text early. Drafts remain excluded by the published-node filter.
+    indexRegWikiImport(pool, id).catch(error => console.error('RegWiki upload indexing failed:', error.message));
     res.status(201).json({ id, draftId });
   });
 

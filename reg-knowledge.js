@@ -1,4 +1,4 @@
-import { reportingDirectoryList, reportingDirectoryById, safeReportingManual, reportingFileTags, reportingFileTagNames } from './reporting-directories.mjs?v=2';
+import { qaAgency, qaCollection, matchesQaScope, qaDocumentLimit, reportingDirectoryList, reportingDirectoryById, safeReportingManual, reportingFileTags, reportingFileTagNames } from './reporting-directories.mjs?v=3';
 import { modelErrorMessage, modelProviderNames, readModelProfile } from './model-settings.js?v=2';
 const workspace = document.querySelector('#knowledgeWorkspace');
 const params = new URLSearchParams(location.search);
@@ -196,7 +196,8 @@ function detail(node, graph, corpus, workbook) {
       </section>
       <section class="panel knowledge-panel"><h2>知识关联</h2>${relatedLinks(graph)}
         <p><a href="${wikiUrl('graph', node.id)}">在共享知识图谱中查看</a></p>
-        ${node.kind === 'document' ? `<p><a href="${wikiUrl('assistant', node.id)}">就此制度提问</a> · <a href="${insightUrl(node.id)}">在 RegInsight 中内化此制度</a></p>` : ''}
+        ${['document', 'report'].includes(node.kind) ? `<p><a href="${wikiUrl('assistant', node.id)}">就此资料提问</a>
+          ${node.kind === 'document' ? ` · <a href="${insightUrl(node.id)}">在 RegInsight 中内化此制度</a>` : ''}</p>` : ''}
       </section>
     </div>
     ${data.source_id ? renderCorpus(node, corpus) : ''}
@@ -330,31 +331,44 @@ function selectWikiMenu() {
   }
 }
 
+function analysisTables(result) {
+  if (!result.analysis) return '';
+  const { planner, tool, tables } = result.analysis;
+  const titles = { analyze_sheet: '全表统计', match_keys: '跨表关联', compare_keys: '清单比对' };
+  return `<section class="qa-analysis"><p class="qa-meta">${planner === 'model' ? '模型选择工具' : '本地规则识别'} · ${titles[tool]} · 本地计算</p>
+    ${result.sources.map(s => `<p class="qa-method" id="qa-evidence-${escape(s.id)}"><a href="${escape(s.wikiUrl)}" target="_blank" rel="noopener">[${escape(s.id)}] ${escape(s.title)} ↗</a> ${escape(s.excerpt)}</p>`).join('')}
+    ${tables.map(table => `<h3>${escape(table.title)}</h3><div class="qa-table-scroll" tabindex="0">
+      <table><thead><tr>${table.headers.map(h => `<th>${escape(h)}</th>`).join('')}</tr></thead>
+      <tbody>${table.rows.map(row => `<tr>${row.map(value => `<td>${escape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    </div>`).join('')}</section>`;
+}
+
 function renderAssistantResult(result, asOf, { retrievalOnly = false } = {}) {
   const status = {
     sources_only: retrievalOnly ? '' : '已找到相关资料。可在模型设置中保存 API Key 后生成带引用的回答。',
-    insufficient: '库内证据不足，暂无法回答此问题。',
+    insufficient: result.notice || '库内证据不足，暂无法回答此问题。',
     model_error: `${modelErrorMessage(result.reason, result.provider)} 下方仍可查看检索结果。`,
   };
-  const origins = { published: '已发布正文', official: '官方正文', official_attachment: '官方附件', compilation: '制度汇编', knowledge: 'RegWiki 知识条目' };
-  const answer = result.claims.length ? `<section class="panel knowledge-panel qa-answer"><h2>回答</h2>
+  const origins = { analysis: '工作表分析', inventory: 'Excel 全表计算', published: '已发布正文', uploaded: '上传资料', official: '官方正文', official_attachment: '官方附件', compilation: '制度汇编', knowledge: 'RegWiki 知识条目' };
+  const answer = result.claims.length ? `<section class="panel knowledge-panel qa-answer"><h2>${result.analysis || result.ranking === 'inventory' ? '计算结果' : '回答'}</h2>
     <ol>${result.claims.map(claim => `<li>${escape(claim.text)}
       <div class="qa-citations">${claim.citations.map(({ id, quote }) =>
         `<a href="#qa-evidence-${escape(id)}" title="${escape(quote)}">[${escape(id)}]</a>`).join(' ')}</div></li>`).join('')}</ol>
+    ${analysisTables(result)}
     ${result.insufficient ? '<p class="knowledge-notice">现有证据只支持部分回答。</p>' : ''}</section>` : '';
-  const evidence = result.sources.map(source => {
-    const context = [source.code, source.issuer, source.published && `发布 ${source.published}`, source.effective && `生效 ${source.effective}`,
+  const evidence = result.analysis ? '' : result.sources.map(source => {
+    const context = [source.regulator?.toUpperCase(), source.collection && scopeLabels[source.collection], source.code, source.issuer, source.published && `发布 ${source.published}`, source.effective && `生效 ${source.effective}`,
       source.validity && `原库效力标注 ${source.validity}`, source.catalogAsOf && `官方目录截至 ${source.catalogAsOf}`,
       source.compilationAsOf && `汇编截至 ${source.compilationAsOf}`].filter(Boolean).map(escape).join(' · ');
     const locator = [origins[source.origin], source.attachment, source.article, source.page && `PDF 第 ${source.page} 页`]
       .filter(Boolean).map(escape).join(' · ');
-    const quotes = [...new Set(result.claims.flatMap(claim => claim.citations.filter(citation => citation.id === source.id).map(citation => citation.quote)))];
+    const quotes = result.ranking === 'inventory' ? [] : [...new Set(result.claims.flatMap(claim => claim.citations.filter(citation => citation.id === source.id).map(citation => citation.quote)))];
     return `<article class="panel knowledge-panel qa-evidence" id="qa-evidence-${escape(source.id)}" tabindex="-1">
       <h3><span class="qa-source-tag">${escape(source.id)}</span> <a href="${escape(source.wikiUrl)}">${escape(source.title)}</a></h3>
       ${context ? `<p class="qa-meta">${context}</p>` : ''}
       <p class="qa-meta">${locator}</p>
       ${quotes.map(quote => `<blockquote class="knowledge-original">${escape(quote)}</blockquote>`).join('')}
-      <details${quotes.length ? '' : ' open'}><summary>查看检索原文</summary><p class="knowledge-original">${escape(source.excerpt)}</p></details>
+      <details${quotes.length || (source.origin === 'inventory' && result.claims.length) ? '' : ' open'}><summary>${source.origin === 'inventory' ? '查看统计依据' : '查看检索原文'}</summary><p class="knowledge-original">${escape(source.excerpt)}</p></details>
       <p class="qa-source-links"><a href="${escape(source.wikiUrl)}">定位库内原文</a>
         ${source.originalUrl ? `<a href="${escape(source.originalUrl)}" target="_blank" rel="noreferrer">打开官方来源</a>` : ''}</p>
     </article>`;
@@ -366,28 +380,127 @@ function renderAssistantResult(result, asOf, { retrievalOnly = false } = {}) {
       <div class="knowledge-items">${evidence}</div></section>` : '');
 }
 
+const scopeLabels = { both: '法规制度 + 监管报送制度', regulations: '法规制度', reporting: '监管报送制度', 'safe-2026': 'SAFE 官方目录（截至 2026-06-30）', '': '全部知识（含指标、术语和约束）' };
+function renderScope() {
+  return `<section class="qa-range" aria-label="提问范围">
+    <div class="qa-agencies"><strong>提问范围</strong>
+      <button type="button" data-agency="">全部机构</button>
+      ${Object.entries(regulators).map(([key, label]) => `<button type="button" data-agency="${key}">${key.toUpperCase()} · ${label}</button>`).join('')}
+      <small>机构可多选</small>
+    </div>
+    <div class="qa-controls">
+      <label class="knowledge-field">资料类型<select name="collection">${Object.entries(scopeLabels).map(([key, label]) =>
+        `<option value="${key}">${label}</option>`).join('')}</select></label>
+      <label class="knowledge-field">资料选择<select name="mode"><option value="all">范围内全部资料</option><option value="pick">指定资料（可多选）</option></select></label>
+      <label class="knowledge-field">截至日期（可选）<input type="date" name="asOf"></label>
+    </div>
+    <div id="qaPicker" hidden>
+      <input type="search" aria-label="搜索资料" placeholder="搜索标题、文号或报送体系" maxlength="120">
+      <div class="qa-picked"></div>
+      <div class="qa-options"></div>
+      <button type="button" id="qaMore">显示更多</button>
+    </div>
+    <div class="qa-meta" id="qaSummary" aria-live="polite"></div>
+  </section>`;
+}
+
+function bindScope(form, nodes, scoped) {
+  const { mode, collection } = form.elements;
+  const picker = form.querySelector('#qaPicker');
+  const search = picker.querySelector('input');
+  const options = picker.querySelector('.qa-options');
+  const picked = picker.querySelector('.qa-picked');
+  const more = picker.querySelector('#qaMore');
+  const summary = form.querySelector('#qaSummary');
+  const buttons = [...form.querySelectorAll('[data-agency]')];
+  const agencies = new Set();
+  if (precision.official_catalog === '2026-06-30') {
+    collection.value = 'safe-2026';
+    agencies.add('safe');
+  } else if (Object.hasOwn(regulators, precision.regulator)) agencies.add(precision.regulator);
+  const files = nodes.filter(qaCollection);
+  const selected = new Map(scoped ? [[scoped.id, scoped]] : []);
+  if (requestedId) mode.value = 'pick';
+  let limit = 40;
+  function scope() {
+    const officialCatalog = collection.value === 'safe-2026';
+    return { agencies: [...agencies], officialCatalog, collection: officialCatalog ? 'regulations' : collection.value,
+      documentIds: mode.value === 'pick' ? [...selected.keys()] : [] };
+  }
+  function refresh() {
+    const input = scope();
+    for (const button of buttons) {
+      const key = button.dataset.agency;
+      button.setAttribute('aria-pressed', String(key ? agencies.has(key) : !agencies.size));
+    }
+    picker.hidden = mode.value !== 'pick';
+    const available = files.filter(node => matchesQaScope(node, input));
+    const incompatible = [...selected.values()].filter(node => !matchesQaScope(node, input));
+    const error = picker.hidden ? '' : incompatible.length ? '已选资料与当前范围冲突，请移除标红资料或调整筛选。'
+      : !selected.size ? '请至少选择一份资料。' : '';
+    mode.setCustomValidity(error);
+    summary.textContent = error || (picker.hidden ? (collection.value ? `覆盖 ${available.length} 份已发布资料` : '检索全部符合条件的已发布知识')
+      : `已选 ${selected.size} / ${qaDocumentLimit} 份 · 仅检索所选资料`);
+    if (picker.hidden) return;
+    picked.innerHTML = [...selected.values()].map(node =>
+      `<button type="button" data-remove="${escape(node.id)}" class="${incompatible.includes(node) ? 'conflict' : ''}">${escape(node.title)} ×</button>`).join('');
+    const term = search.value.trim().toLowerCase();
+    const found = available.filter(({ title, data }) => [title, data.document_code, data.code, data.reporting_directory,
+      reportingDirectoryById.get(data.reporting_directory)?.title].join(' ').toLowerCase().includes(term));
+    options.innerHTML = found.slice(0, limit).map(node => {
+      const checked = selected.has(node.id);
+      const meta = [qaAgency(node).toUpperCase(), scopeLabels[qaCollection(node)], node.data.document_code || node.data.code, node.data.publish_year].filter(Boolean);
+      return `<label><input type="checkbox" value="${escape(node.id)}" ${checked ? 'checked' : selected.size >= qaDocumentLimit ? 'disabled' : ''}>
+        <span>${escape(node.title)}<small>${meta.map(escape).join(' · ')}</small></span></label>`;
+    }).join('') || '<p>当前范围内没有匹配的资料。</p>';
+    more.hidden = found.length <= limit;
+  }
+  for (const button of buttons) button.onclick = () => {
+    const key = button.dataset.agency;
+    if (!key) agencies.clear();
+    else if (!agencies.delete(key)) agencies.add(key);
+    if (collection.value === 'safe-2026' && (agencies.size !== 1 || !agencies.has('safe'))) collection.value = 'both';
+    refresh();
+  };
+  collection.onchange = () => {
+    if (collection.value === 'safe-2026') { agencies.clear(); agencies.add('safe'); }
+    refresh();
+  };
+  mode.onchange = refresh;
+  search.oninput = () => { limit = 40; options.scrollTop = 0; refresh(); };
+  search.onkeydown = event => { if (event.key === 'Enter') event.preventDefault(); };
+  more.onclick = () => { limit += 40; refresh(); };
+  picked.onclick = event => { if (selected.delete(event.target.dataset.remove)) refresh(); };
+  options.onchange = event => {
+    const box = event.target;
+    if (box.checked) selected.set(box.value, files.find(node => node.id === box.value));
+    else selected.delete(box.value);
+    refresh();
+    [...options.querySelectorAll('input')].find(item => item.value === box.value)?.focus({ preventScroll: true });
+  };
+  refresh();
+  return scope;
+}
+
 function renderAssistant(nodes) {
-  const scoped = nodes.find(node => node.id === requestedId && node.kind === 'document');
+  const scoped = nodes.find(node => node.id === requestedId && ['document', 'report'].includes(node.kind));
   const examples = [
+    '一表通按表名统计字段数量',
+    '一表通字段名包含“证件”的字段有多少个',
+    '一表通有多少个字段被四性规则覆盖',
     '汇发〔2025〕47号针对跨境贸易轧差净额结算有哪些要求？',
     '《商业银行资本管理办法》第二十六条的最低资本充足率要求是什么？',
   ];
   workspace.innerHTML = heading('制度知识问答', '围绕监管制度、报送口径和指标提问，逐条查看回答引用的原文。')
     + `<form class="panel knowledge-panel qa-form" id="qaForm" autocomplete="off">
-      ${scoped ? `<p class="qa-scope">提问范围 <a href="${linkFor(scoped)}">${escape(scoped.title)}</a> <a href="${wikiUrl('assistant')}">搜索全部资料</a></p>` : ''}
+      ${renderScope()}
+      <div class="qa-mode"><label>问答方式 <select name="analysisMode">
+        <option value="auto">自动选择</option><option value="sheet">Excel 数据分析</option><option value="text">制度原文问答</option>
+      </select></label><small>支持筛选、去重、求和、分组及跨表比对。模型规划时仅发送问题、文件名、表结构、部分分类值和匹配的名称，原表在服务器计算。</small></div>
       <label class="knowledge-field">你的问题<textarea name="question" minlength="2" maxlength="420" required
         placeholder="输入制度名称、文号、条款号或具体业务问题">${escape(query)}</textarea></label>
       ${scoped ? '' : `<div class="qa-examples" aria-label="示例问题">${examples.map(example =>
         `<button type="button" data-example="${escape(example)}">${escape(example)}</button>`).join('')}</div>`}
-      <div class="qa-controls">
-        <label class="knowledge-field">监管机构<select name="regulator">
-          <option value="">全部机构</option>${Object.entries(regulators).map(([key, name]) =>
-            `<option value="${key}"${precision.regulator === key ? ' selected' : ''}>${escape(name)}</option>`).join('')}
-        </select></label>
-        <label class="knowledge-field">截至日期（可选）<input type="date" name="asOf"></label>
-        <label class="knowledge-field">资料范围<select name="collection"><option value="">全部已发布资料</option>
-          <option value="safe-2026"${precision.official_catalog === '2026-06-30' ? ' selected' : ''}>外汇局官方目录（截至 2026-06-30）</option></select></label>
-      </div>
       <div class="qa-model-actions">
         <button type="submit" id="qaAsk">检索制度证据</button>
         <button type="submit" id="qaRetrieve" hidden>仅检索原文</button>
@@ -414,7 +527,7 @@ function renderAssistant(nodes) {
       modelStatus.textContent = '模型配置暂时无法读取';
     }
     retrieve.hidden = !configured;
-    button.textContent = configured ? '生成带引用的回答' : '检索制度证据';
+    button.textContent = configured ? '生成带引用的回答' : '检索与计算';
   }
   for (const example of form.querySelectorAll('[data-example]')) {
     example.addEventListener('click', () => {
@@ -422,12 +535,7 @@ function renderAssistant(nodes) {
       controls.question.focus();
     });
   }
-  controls.collection.addEventListener('change', () => {
-    if (controls.collection.value) controls.regulator.value = 'safe';
-  });
-  controls.regulator.addEventListener('change', () => {
-    if (controls.regulator.value !== 'safe') controls.collection.value = '';
-  });
+  const readScope = bindScope(form, nodes, scoped);
   updateModel();
   window.addEventListener('pageshow', event => { if (event.persisted) updateModel(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateModel(); });
@@ -435,12 +543,13 @@ function renderAssistant(nodes) {
     event.preventDefault();
     const retrievalOnly = event.submitter === retrieve;
     const input = {
-      question: controls.question.value, regulator: controls.regulator.value, retrievalOnly,
-      documentId: requestedId || '', asOf: controls.asOf.value, officialCatalog: Boolean(controls.collection.value),
+      ...readScope(), analysisMode: controls.analysisMode.value, question: controls.question.value, retrievalOnly, asOf: controls.asOf.value,
     };
+    const scopeName = [input.agencies.join(' + ').toUpperCase() || '全部机构', scopeLabels[controls.collection.value],
+      input.documentIds.length ? `指定 ${input.documentIds.length} 份` : '全部资料'].join(' · ');
     button.disabled = true;
     retrieve.disabled = true;
-    status.textContent = configured && !retrievalOnly ? '正在检索并生成可核对的回答…' : '正在检索制度正文…';
+    status.textContent = input.analysisMode === 'sheet' && !retrievalOnly ? '正在核对工作表并执行计算…' : configured && !retrievalOnly ? '正在检索并生成可核对的回答…' : '正在检索制度正文…';
     results.replaceChildren();
     try {
       const response = await fetch('/api/knowledge/ask', {
@@ -452,7 +561,11 @@ function renderAssistant(nodes) {
       }
       const result = await response.json();
       results.innerHTML = renderAssistantResult(result, input.asOf, { retrievalOnly });
-      status.textContent = `检索完成，找到 ${result.sources.length} 段证据。`;
+      const matched = new Set(result.sources.map(source => source.documentId));
+      const missing = nodes.filter(node => input.documentIds.includes(node.id) && !matched.has(node.id));
+      status.textContent = result.analysis ? `${scopeName}｜已分析 ${matched.size} 份资料、${result.sources.length} 张工作表。`
+        : result.notice ? scopeName : `${scopeName}｜找到 ${matched.size} 份资料，共 ${result.sources.length} 段证据。`
+        + (missing.length ? '以下资料未返回证据：' + missing.map(node => node.title).join('、') : '');
     } catch {
       status.textContent = '连接中断，请重试。';
     } finally {

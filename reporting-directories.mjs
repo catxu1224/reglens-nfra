@@ -57,3 +57,19 @@ export const reportingFileTags = [
 ];
 
 export const reportingFileTagNames = new Map(reportingFileTags);
+
+// Shared by the published catalog picker and server-side evidence filtering.
+export const qaDocumentLimit = 8;
+export function qaAgency({ data }) {
+  return data.regulator || data.reporting_directory?.split('/')[0] || '';
+}
+export function qaCollection(node) {
+  if (node.kind === 'report' || (node.kind === 'document' && node.data.reporting_directory)) return 'reporting';
+  return node.kind === 'document' ? 'regulations' : '';
+}
+export function matchesQaScope(node, { agencies, collection, officialCatalog }) {
+  const type = qaCollection(node);
+  return (!agencies.length || agencies.includes(qaAgency(node)))
+    && (!collection || (collection === 'both' ? Boolean(type) : collection === type))
+    && (!officialCatalog || node.data.official_catalog?.as_of === '2026-06-30');
+}

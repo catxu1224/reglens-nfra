@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/overrides.css?v=23" />
   <link rel="stylesheet" href="/report.css?v=1" />
   <link rel="stylesheet" href="/reg-series.css?v=3" />
+  <link rel="stylesheet" href="/reglens-ask.css?v=1" />
 </head>
 <body class="reg-dashboard">
   <header class="reg-header">
@@ -28,6 +29,7 @@
       <nav>
         <button class="nav-item active" data-view="overview"><span>◈</span>处罚总览</button>
         <button class="nav-item" data-view="details"><span>▤</span>处罚明细</button>
+        <button class="nav-item" data-view="ask"><span>✦</span>处罚问答</button>
         <button class="nav-item" data-view="themes"><span>◎</span>风险分析</button>
         <button class="nav-item" data-view="cases"><span>◌</span>典型案例</button>
         <button class="nav-item" data-view="quality"><span>▦</span>数据质量</button>
@@ -45,6 +47,26 @@
       <article id="overviewInsights" class="panel insight-panel"><div class="panel-heading"><div><h2>本期洞察</h2><p>基于当前筛选范围自动生成</p></div><span class="insight-icon">✦</span></div><div id="insights" class="insights"></div></article>
       <section id="reportView" class="view"><div class="report-toolbar"><div><p class="eyebrow">AUTOMATED ANALYSIS</p><h2>监管处罚分析报告</h2><p id="reportStatus">选择年、季或月，再点击“智能报告生成”。</p><p id="aiSettingsStatus">正在读取共享模型配置…</p></div><div class="report-toolbar-actions"><button id="regenerateReport" type="button" class="ghost-btn">按当前筛选重新生成</button><button id="reportPrint" type="button" class="report-generate-btn" disabled title="在打印对话框选择保存为 PDF">保存为 PDF</button></div></div><div id="reportBody" class="report-paper"><div class="report-placeholder"><span>✦</span><h3>报告尚未生成</h3><p>选择时间和机构范围，配置模型后点击“智能报告生成”。</p></div></div></section>
       <section class="control-bar" id="globalFilters"><div class="filter-group"><label>年 / 季 / 月</label><div id="periodFilter" class="multi-filter"></div></div><div class="filter-group"><label>机构类型</label><div id="institutionFilter" class="multi-filter"></div></div><div class="filter-group"><label>地区</label><div id="regionFilter" class="multi-filter"></div></div><div class="filter-group"><label>处罚类型</label><div id="penaltyTypeFilter" class="multi-filter"></div></div><div class="sector-switch" role="group" aria-label="机构类别"><button type="button" data-sector="all" hidden aria-pressed="false">全部</button><button type="button" data-sector="bank" class="active" aria-pressed="true">银行</button><button type="button" data-sector="insurance" aria-pressed="false">保险</button><button type="button" data-sector="other" aria-pressed="false">其他</button></div><button id="resetBtn" class="reset-btn">重置筛选 ↺</button></section>
+      <section id="askView" class="view">
+        <div class="page-intro"><p class="eyebrow">PENALTY INTELLIGENCE</p><h2>处罚问答</h2>
+          <p>统计 <span data-regulator-label>NFRA</span> 已收录的处罚明细，查看高频案由及对应处罚记录。</p></div>
+        <form class="panel lens-ask" id="lensAsk">
+          <div class="lens-scope"><label>起始日期<input type="date" name="start"></label>
+            <label>结束日期<input type="date" name="end"></label>
+            <small>含起止日，默认 2024 年至今。问题中的日期优先，独立于总览筛选。</small></div>
+          <label for="lensQuestion">你的问题</label>
+          <textarea id="lensQuestion" required minlength="2" maxlength="400" placeholder="例如，2025年上半年有多少条处罚？按处罚案由排序，最高的是哪个？"></textarea>
+          <div class="lens-prompts">
+            <button type="button">2025年有多少条处罚？处罚原由排名前五</button>
+            <button type="button">2025年第一季度哪些地区处罚最多？</button>
+            <button type="button">按风险点统计处罚数量</button>
+          </div>
+          <div class="lens-submit"><button type="submit" class="report-generate-btn">✦ 分析处罚明细</button>
+            <small>常见问法直接计算。复杂问题会将提问发送给已配置的模型，处罚明细留在服务器。</small></div>
+        </form>
+        <p role="status" id="lensStatus"></p>
+        <div id="lensResults"></div>
+      </section>
       <section id="overviewView" class="view active-view">
         <div class="kpi-grid"><article class="kpi-card accent"><div class="kpi-label">处罚条目</div><div class="kpi-value" id="kpiRecords">—</div><div class="kpi-foot">按当前筛选范围</div></article><article class="kpi-card"><div class="kpi-label">罚款总额</div><div class="kpi-value" id="kpiAmount">—</div><div class="kpi-foot">读取处罚金额字段</div></article><article class="kpi-card"><div class="kpi-label">单均罚款</div><div class="kpi-value" id="kpiAverage">—</div><div class="kpi-foot">按可解析金额计算</div></article><article class="kpi-card audience-kpi"><div class="kpi-label">机构 / 个人罚单数</div><div class="audience-counts"><div><strong id="institutionCount">—</strong><span>机构</span></div><div><strong id="personCount">—</strong><span>个人</span></div></div><div class="kpi-foot" id="audienceUnknown"></div></article></div>
         <article class="panel chart-panel trend-full-panel"><div class="panel-heading"><div><h2>处罚趋势</h2><p>2024 年 1 月至今 · 滚轮向下细看，向上粗看</p></div><div class="trend-controls" role="group" aria-label="趋势时间粒度"><button type="button" data-grain="year">年</button><button type="button" data-grain="quarter">季</button><button type="button" data-grain="month" class="active">月</button></div></div><div class="trend-legend"><span><i class="trend-bar-key"></i>处罚条目</span><span><i class="trend-line-key"></i>处罚金额</span></div><div class="trend-scroll" id="trendScroll"><div id="trendChart" role="img" aria-label="处罚趋势图"></div></div><div class="trend-tooltip" id="trendTooltip" hidden></div></article>
@@ -72,6 +94,7 @@
   <script src="/regulator-tabs.js?v=3"></script>
   <script src="/risk-cloud.js?v=2"></script>
   <script src="/penalty-controls.js?v=1"></script>
+  <script type="module" src="/reglens-ask.js?v=1"></script>
   <script type="module" src="/report.js?v=4"></script>
 </body>
 </html>

@@ -66,7 +66,8 @@ async function workbook() {
   const form = get('#columnOptions');
   const valueList = get('#columnValues');
   const conditions = new Map();
-  const state = { sheet: 0, offset: 0, column: 0 };
+  const requestedSheet = Number(params.get('sheet'));
+  const state = { sheet: Number.isInteger(requestedSheet) && requestedSheet >= 0 && requestedSheet <= 999 ? requestedSheet : 0, offset: 0, column: 0 };
   let sequence = 0;
   let optionRequest = 0;
   let menuColumn = 0;

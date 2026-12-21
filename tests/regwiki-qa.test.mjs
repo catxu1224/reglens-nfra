@@ -124,7 +124,7 @@ test('question endpoint handles model responses and verifies verbatim evidence a
 test('PostgreSQL-backed retrieval uses the latest published text and excludes offline material', async () => {
   const db = new PGlite();
   try {
-    for (const migration of ['003_create_reg_knowledge.sql', '005_regwiki_editorial.sql', '007_regwiki_corpus.sql']) {
+    for (const migration of ['003_create_reg_knowledge.sql', '005_regwiki_editorial.sql', '006_regwiki_imports.sql', '007_regwiki_corpus.sql', '013_regwiki_import_search.sql']) {
       await db.exec(await readFile(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
     }
     const id = 'safe-example';
@@ -138,6 +138,20 @@ test('PostgreSQL-backed retrieval uses the latest published text and excludes of
     assert.match((await ask({ question, documentId: id, asOf: '2026-07-01' })).sources[0].excerpt, /每月/);
     await db.query(`UPDATE reg_knowledge_nodes SET data = data || $2::jsonb WHERE id = $1`,
       [id, JSON.stringify({ plain_text: '第一条 金融机构应当每季度报送跨境经营报告。' })]);
+    const reportId = 'legacy-collection';
+    const questionForUpload = '金融基础采集的抵押物净值校验阈值是什么？';
+    await db.query(`INSERT INTO reg_knowledge_nodes (id, kind, title, data, publication_status)
+      VALUES ($1, 'report', '监管报送采集规范', '{"reporting_directory":"nfra/one-table"}', 'offline')`, [reportId]);
+    await db.query(`INSERT INTO regwiki_imports (id, filename, sha256, source, status, draft_id)
+      VALUES (gen_random_uuid(), '规范节选.txt', $1, $2, 'succeeded', $3)`,
+      ['a'.repeat(64), Buffer.from('金融基础采集：抵押物净值校验阈值为五百万元。'), reportId]);
+    assert.equal((await ask({ question: questionForUpload, documentId: reportId, regulator: 'nfra' })).status, 'insufficient');
+    await db.query("UPDATE reg_knowledge_nodes SET publication_status = 'published' WHERE id = $1", [reportId]);
+    const uploaded = await ask({ question: questionForUpload, documentId: reportId, regulator: 'nfra' });
+    assert.equal(uploaded.status, 'sources_only');
+    assert.match(uploaded.sources[0].excerpt, /五百万元/);
+    assert.equal(uploaded.sources[0].wikiUrl, '/regwiki/viewer?id=legacy-collection');
+    assert.match((await db.query('SELECT search_text FROM regwiki_imports WHERE draft_id = $1', [reportId])).rows[0].search_text, /抵押物净值/);
     const revised = await ask({ question, documentId: id });
     assert.match(revised.sources[0].excerpt, /每季度/);
     assert.match(revised.sources[0].wikiUrl, /#document-text$/);
@@ -146,4 +160,55 @@ test('PostgreSQL-backed retrieval uses the latest published text and excludes of
   } finally {
     await db.close();
   }
+});
+
+test('QA combines published regulations and reporting files and enforces agency and multi-file scopes', async () => {
+  const question = '抵押物净值校验阈值是什么？';
+  const nodes = Array.from({ length: 10 }, (_, i) => ({
+    id: 'file-' + i, kind: i === 8 ? 'report' : 'document', title: '制度' + i,
+    data: { ...(i === 8 ? { reporting_directory: 'pboc/financial-base' }
+      : i === 9 ? { reporting_directory: 'safe/fx-1-4' } : { regulator: 'nfra' }),
+      plain_text: '抵押物净值校验阈值应当按月确认。' },
+  }));
+  nodes.push({ id: 'metric', kind: 'metric', title: '指标', data: { definition: '抵押物净值校验阈值应当按月确认。' } });
+  const ask = createRegWikiQA(null, { catalog: async () => ({ nodes }) });
+  const sources = async options => (await ask({ question, collection: 'both', ...options })).sources;
+  const ids = async options => (await sources(options)).map(s => s.documentId).sort();
+  assert.deepEqual(await ids({ collection: 'reporting' }), ['file-8', 'file-9']);
+  assert.deepEqual(await ids({ agencies: ['pboc', 'safe'] }), ['file-8', 'file-9']);
+  assert.deepEqual(await ids({ agencies: ['nfra','pboc','safe'] }).then(list => list.slice(-2)), ['file-8','file-9']);
+  assert.deepEqual(await ids({ collection: 'regulations' }), nodes.slice(0, 8).map(node => node.id));
+  const documentIds = ['file-1', 'file-8', 'file-9'];
+  assert.deepEqual(await ids({ documentIds }), documentIds);
+  assert.deepEqual(await ids({ documentIds, agencies: ['pboc'] }), ['file-8']);
+  assert.deepEqual(await ids({ documentIds: ['unpublished'] }), []);
+  assert.deepEqual(await ids({ documentIds, question: '大熊猫的生活习性是什么？' }), []);
+  for (const options of [{ agencies: ['bad'] }, { documentIds: 'file-1' }, { documentIds: [''] },
+    { collection: 'invalid' }, { documentId: 'file-1', documentIds }, { documentIds: nodes.slice(0, 9).map(node => node.id) }]) {
+    assert.equal(await ask({ question, ...options }), null);
+  }
+});
+
+test('inventory routing respects version, question qualifiers and publication scope', async () => {
+  const { inventoryAnswer } = await import('../server/regwiki-inventory.mjs');
+  const node = { id: 'one', title: '一表通2.1表清单&字段清单', filename: '清单.xlsx', import_id: 'upload',
+    kind: 'report', data: { reporting_directory: 'nfra/one-table' } };
+  let reads = 0;
+  const pool = { async query(sql, params) {
+    assert.match(sql, /publication_status = 'published'/);
+    assert.deepEqual(params, ['upload', 'one']);
+    reads++;
+    return { rows: [] };
+  } };
+  const ask = (question, nodes = [node], documentIds = []) => inventoryAnswer(pool, nodes, { question, documentIds });
+  await ask('一表通新增多少张报表？');
+  await ask('一表通2.0有几张表');
+  await ask('一表通有多少张报表', [node, { ...node, title: '一表通2.0表清单' }]);
+  await ask('有多少张报表？');
+  assert.equal(reads, 0);
+  await ask('一表通有多少张报表');
+  await ask('请问一表通2.1一共有几张表？');
+  await ask('一表通的报表总数是多少');
+  await ask('有多少张报表？', [node], ['one']);
+  assert.equal(reads, 4);
 });

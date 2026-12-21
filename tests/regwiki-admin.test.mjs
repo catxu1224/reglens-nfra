@@ -10,7 +10,7 @@ test('RegWiki drafts, releases, shared catalog, corrections and audit are connec
   const db = new PGlite();
   let server;
   try {
-    for (const name of ['003_create_reg_knowledge.sql', '005_regwiki_editorial.sql', '006_regwiki_imports.sql', '011_regwiki_download_grants.sql']) {
+    for (const name of ['003_create_reg_knowledge.sql', '005_regwiki_editorial.sql', '006_regwiki_imports.sql', '011_regwiki_download_grants.sql', '013_regwiki_import_search.sql']) {
       await db.exec(await readFile(new URL(`../migrations/${name}`, import.meta.url), 'utf8'));
     }
     const pool = {

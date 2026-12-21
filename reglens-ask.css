@@ -1,0 +1,21 @@
+#nfraWorkspace:has(#askView.active-view) :is(#globalFilters,#reportActions,#overviewInsights,.sector-switch) {display:none!important}
+.lens-ask,.lens-output{padding:clamp(16px,2vw,28px);margin:16px 0}
+.lens-ask label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.lens-scope,.lens-prompts,.lens-submit{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lens-scope{margin-bottom:18px;align-items:end}
+.lens-ask :is(input,textarea),.lens-prompts button{border:1px solid #d6e3db;border-radius:8px;background:white;padding:10px 12px;font:inherit;color:inherit}
+.lens-ask textarea{width:100%;box-sizing:border-box;min-height:90px;resize:vertical;font-size:15px;margin:8px 0}
+.lens-prompts button{cursor:pointer;font-size:12px;color:#126444;background:#f3f9f5}
+.lens-prompts button:hover,.lens-output summary:hover{background:#e7f5ec}
+.lens-submit{margin-top:18px}
+#askView small,.lens-note,#lensStatus{color:#60776b;font-size:12px;line-height:1.8;font-weight:400}
+.lens-output .eyebrow{letter-spacing:.04em;overflow-wrap:anywhere}
+.lens-output h2{font-size:24px;margin:12px 0}
+.lens-output h3{margin:24px 0 10px;font-size:16px}
+.lens-output summary{cursor:pointer;display:grid;align-items:center;grid-template-columns:28px minmax(0,1fr) 30% 70px 64px;gap:10px;font-size:14px;padding:12px 6px;border-top:1px solid #e4ece6;overflow-wrap:anywhere}
+.lens-output summary :is(small,strong){text-align:right}
+.lens-output details a{display:block;padding:8px 16px;color:#136645;font-size:13px}
+.lens-track,.lens-track i{height:7px;border-radius:6px;background:#e9f0eb;display:block}
+.lens-track i{background:#128455}
+.lens-note{margin-top:20px}
+@media(max-width:720px){.lens-track{display:none}.lens-output summary{grid-template-columns:22px 1fr 48px 50px;gap:6px}}

@@ -1,3 +1,4 @@
+import { planPenalty, analyzePenalties } from './reglens-agent.mjs';
 import compression from 'compression';
 import express from 'express';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +16,7 @@ const publicFiles = [
   'index.html', 'reglens.html', 'regwiki.html', 'regwiki-admin.html', 'regwiki-admin.js', 'reginsight.html',
   'reg-series.css', 'regwiki-viewer.html', 'regwiki-viewer.js', 'regwiki-viewer.css', 'reporting-directories.mjs', 'model-settings.html', 'model-settings.js', 'reg-knowledge.css', 'reg-knowledge.js', 'app.js', 'ui-upgrade.js', 'trend-upgrade.js',
   'home-upgrade.js', 'regulator-tabs.js', 'risk-cloud.js', 'penalty-metrics.js', 'penalty-controls.js',
-  'report.js', 'report-core.mjs', 'report.css',
+  'reglens-ask.js', 'reglens-ask.css', 'report.js', 'report-core.mjs', 'report.css',
   'styles.css', 'overrides.css', 'data/china-provinces.json',
   'assets/reglens-logo.png', 'assets/reglens-cover.jpg',
   'assets/regwiki-cover.jpg', 'assets/reginsight-cover.jpg',
@@ -168,6 +169,29 @@ export function createApp(pool, config = {}) {
     } catch (error) {
       console.error('Penalty query failed:', error);
       res.status(503).json({ error: 'database_unavailable' });
+    }
+  });
+
+  app.post('/api/penalties/ask', async (req,res) => {
+    res.set('Cache-Control','no-store');
+    try {
+      const plan = await planPenalty(req.body, await modelProfiles.read(req), config.penaltyAgentFetch);
+      const tables = { nfra:'nfra_penalties', pboc:'pboc_penalties', safe:'safe_penalties' };
+      const seed = { nfra:seedRows, pboc:pbocSeedRows, safe:safeSeedRows };
+      const rows = pool ? (await pool.query(`
+        SELECT source_key, company AS "被处罚单位（公司）", branch AS "被处罚单位（分行）",
+          decision_no AS "文号", institution_type AS "机构类型", institution_sector AS "机构大类",
+          region AS "地区", penalty_subject AS "处罚对象", amount_raw AS "处罚金额",
+          to_char(published_date,'YYYY-MM-DD') AS "发布时间", risk_points AS "合规风险点",
+          penalty_types AS "处罚类型", causes AS "处罚案由", penalty_authority AS "处罚机关"
+        FROM ${tables[plan.regulator]}
+        WHERE published_date BETWEEN $1::date AND $2::date
+        ORDER BY published_date DESC, source_row_number`, [plan.start, plan.end])).rows
+        : await seed[plan.regulator]();
+      res.json({ source:pool?'PostgreSQL':'种子数据', ...analyzePenalties(rows,plan) });
+    } catch (error) {
+      if (error.userMessage) return res.status(400).json({error:error.userMessage});
+      res.status(503).json({error:'处罚数据或模型服务暂时不可用，请稍后重试。'});
     }
   });
 

@@ -198,12 +198,203 @@ def document_view(data, suffix, options):
     return {"blocks": blocks, "truncated": truncated}
 
 
+def structured_sheets(data):
+    """Read complete visible worksheets. Keep row numbers and positional column identity."""
+    from openpyxl import load_workbook
+    from openpyxl.utils import get_column_letter
+
+    check_archive(data)
+    book = load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+    cached = load_workbook(io.BytesIO(data), read_only=True, data_only=True, keep_links=False)
+    result = []
+    budget = 10000000
+    try:
+        for sheet in book.worksheets:
+            if sheet.sheet_state != "visible":
+                continue
+            sheet.reset_dimensions()
+            values = cached[sheet.title]
+            values.reset_dimensions()
+            rows = []
+            formulas, excluded = set(), set()
+            for number, (row, saved) in enumerate(zip(sheet.iter_rows(), values.iter_rows()), 1):
+                if number > 150000 or len(row) > 512:
+                    raise ValueError("工作簿超出结构化分析容量。")
+                cells = []
+                for i, cell in enumerate(row):
+                    if cell.data_type == "f":
+                        formulas.add(i)
+                        cell = saved[i]
+                        if cell.value is None:
+                            excluded.add(i)
+                    if cell.data_type == "e":
+                        excluded.add(i)
+                    cells.append("" if cell.value is None else str(cell.value).strip())
+                while cells and not cells[-1]:
+                    cells.pop()
+                if cells:
+                    budget -= sum(map(len, cells)) + len(cells) * 6 + 16
+                    if budget < 0:
+                        raise ValueError("工作簿超出结构化分析容量。")
+                    rows.append([number, cells])
+            start = next((i for i, (_, cells) in enumerate(rows[:12]) if sum(map(bool, cells)) >= 2), None)
+            if start is None:
+                continue
+            line, header = rows[start]
+            header = header.copy()
+            # Multiple repeated subcolumns under merged parent headings (e.g. A集合, B集合).
+            if start + 1 < len(rows):
+                next_line, sub = rows[start + 1]
+                labels = [v for v in sub if v]
+                if len(labels) >= 4 and len(set(labels)) * 2 <= len(labels) and not sub[0] and sub.count("数据项编码") >= 2:
+                    parent = ""
+                    for i, label in enumerate(sub):
+                        if i == len(header):
+                            header.append("")
+                        parent = header[i] or parent
+                        if label:
+                            header[i] = parent + "/" + label
+                    start += 1
+                    line = next_line
+            width = max(len(r) for _, r in rows[start:])
+            columns = {get_column_letter(i + 1): (header[i] if i < len(header) and header[i] else "未命名列")
+                       for i in range(width) if i not in excluded}
+            result.append({"name": sheet.title, "index": sum(s.sheet_state == "visible" for s in book.worksheets[:book.worksheets.index(sheet)]),
+                           "cached": [get_column_letter(i + 1) for i in sorted(formulas - excluded)], "header": line, "columns": columns, "rows": rows[start + 1:],
+                           "excluded": [get_column_letter(i + 1) for i in sorted(excluded)]})
+        return {"sheets": result}
+    finally:
+        cached.close()
+        book.close()
+
+
+def table_inventory(data):
+    """Count only explicit table inventories, never field lists or preview rows."""
+    from openpyxl import load_workbook
+
+    check_archive(data)
+    book = load_workbook(io.BytesIO(data), read_only=True, data_only=False, keep_links=False)
+    try:
+        sheets = [s for s in book.worksheets if s.sheet_state == "visible"
+                  and any(word in s.title for word in ("表清单", "表目录", "报表列表", "表一览"))
+                  and not any(word in s.title for word in ("字段", "变更", "差异", "新增", "删除", "废止"))]
+        if len(sheets) != 1:
+            return {}
+        sheet = sheets[0]
+        # Ignore stale Excel used-range metadata and stream to the actual end.
+        sheet.reset_dimensions()
+        rows = enumerate(sheet.iter_rows(values_only=False), 1)
+        ids = ("表编号", "表号", "报表编号", "报表编码", "数据表编号", "表编码", "表代码", "报表代码")
+        names = ("数据表名称", "报表名称", "表名称", "表名")
+        for line, row in itertools.islice(rows, 12):
+            header = [str(c.value or "").strip() for c in row]
+            code = next((header.index(key) for key in ids if key in header), None)
+            name = next((header.index(key) for key in names if key in header), None)
+            if code is not None and name is not None:
+                break
+        else:
+            return {}
+        if any(h in header for h in ("字段名", "数据项编码", "字段编码", "字段名称")):
+            return {}
+        topic = next((header.index(key) for key in ("数据主题名称", "数据主题", "报表类别") if key in header), None)
+        records, groups = {}, {}
+        first, last, count = None, None, 0
+        for line, row in rows:
+            def value(index):
+                if index is None or index >= len(row) or row[index].value is None:
+                    return ""
+                if row[index].data_type in ("f", "e"):
+                    raise ValueError("工作簿的统计列含公式或错误值。")
+                return str(row[index].value).strip()
+
+            key, title = value(code), value(name)
+            if not key and not title:
+                if any(c.value is not None and str(c.value).strip() for c in row):
+                    return {}
+                continue
+            if key == header[code] and title == header[name]:
+                continue
+            if not key or not title or key in ("合计", "总计", "小计") or title in ("合计", "总计", "小计"):
+                return {}
+            group = value(topic)
+            if key in records and records[key] != (title, group):
+                return {}
+            first, last, count = first or line, line, count + 1
+            if key not in records:
+                records[key] = (title, group)
+                groups[group] = groups.get(group, 0) + 1
+        if not records:
+            return {}
+        return {"sheet": sheet.title, "column": header[code], "first": first, "last": last,
+                "rows": count, "total": len(records),
+                "groups": groups if "" not in groups and len(groups) <= 20 and all(len(k) <= 40 for k in groups) else {}}
+    finally:
+        book.close()
+
+
+def search_content(data, suffix):
+    limit = 120000
+    if suffix == ".txt":
+        return data.decode("utf-8-sig").strip()[:limit]
+    if suffix == ".pdf":
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(data))
+        if reader.is_encrypted or len(reader.pages) > 150:
+            raise ValueError("请使用未加密、150 页以内的 PDF。")
+        parts = []
+        size = 0
+        for page in reader.pages:
+            text = (page.extract_text() or "").strip()
+            parts.append(text[:limit - size])
+            size += len(text) + 2
+            if size >= limit:
+                break
+        return "\n\n".join(parts)[:limit]
+    if suffix == ".docx":
+        blocks = document_view(data, suffix, {})["blocks"]
+        return "\n".join(block["text"] for block in blocks)[:limit]
+
+    from openpyxl import load_workbook
+
+    check_archive(data)
+    workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True, keep_links=False)
+    try:
+        # Preserve a row's field names and values together, and share the budget across visible sheets.
+        sheets = [sheet for sheet in workbook.worksheets if sheet.sheet_state == "visible"]
+        budget = limit // max(1, len(sheets))
+        parts = []
+        for sheet in sheets:
+            rows = sheet.iter_rows(values_only=True)
+            header = next(rows, ())
+            size = 0
+            for line_number, row in enumerate(rows, 2):
+                fields = [f"{header[i]}：{value}" if i < len(header) and header[i] is not None else str(value)
+                          for i, value in enumerate(row) if value is not None and str(value).strip()]
+                if not fields:
+                    continue
+                line = f"{sheet.title} 第{line_number}行：" + "；".join(fields)
+                parts.append(line[:max(0, budget - size)])
+                size += len(line) + 1
+                if size >= budget:
+                    break
+        return "\n".join(parts)[:limit]
+    finally:
+        workbook.close()
+
+
 try:
     data = sys.stdin.buffer.read()
     suffix = sys.argv[1]
     if len(sys.argv) > 2:
         options = json.loads(sys.argv[2])
-        result = workbook_view(data, options) if suffix == ".xlsx" else document_view(data, suffix, options)
+        if options.get("structure") and suffix == ".xlsx":
+            result = structured_sheets(data)
+        elif options.get("inventory") and suffix == ".xlsx":
+            result = table_inventory(data)
+        elif options.get("search"):
+            result = {"text": search_content(data, suffix)}
+        else:
+            result = workbook_view(data, options) if suffix == ".xlsx" else document_view(data, suffix, options)
     else:
         fields, summary = parse(data, suffix)
         result = {"fields": fields, "summary": summary}

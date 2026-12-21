@@ -70,3 +70,6 @@ scripts/smoke-report.mjs
 !seeds/safe_crawl_state.json
 !seeds/safe_notice_fields.json
 !penalty-controls.js
+!reglens-ask.js
+!reglens-ask.css
+!penalty-metrics.js
