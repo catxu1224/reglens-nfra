@@ -104,22 +104,22 @@
   "failures": {
     "1280605": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-20",
+      "last_attempt": "2026-12-21",
       "parser_version": "2026-12-05.1"
     },
     "1281822": {
       "error": "{\"doc_id\": \"1281822\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-20",
+      "last_attempt": "2026-12-21",
       "parser_version": "2026-12-05.1"
     },
     "1282168": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-20",
+      "last_attempt": "2026-12-21",
       "parser_version": "2026-12-05.1"
     },
     "1283313": {
       "error": "{\"doc_id\": \"1283313\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1283313.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1283313.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1283313.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1283313.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-20",
+      "last_attempt": "2026-12-21",
       "parser_version": "2026-12-05.1"
     }
   },
@@ -878,9 +878,24 @@
       "published_date": "2026-11-24",
       "rows": 2,
       "mirrors": []
+    },
+    "1283449": {
+      "published_date": "2026-12-21",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1283448": {
+      "published_date": "2026-12-21",
+      "rows": 1,
+      "mirrors": []
+    },
+    "1283445": {
+      "published_date": "2026-12-21",
+      "rows": 1,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-20T14:33:38+08:00",
+  "updated_at": "2026-12-21T15:17:09+08:00",
   "retryablePending": 0
 }
