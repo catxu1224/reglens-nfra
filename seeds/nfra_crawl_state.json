@@ -104,22 +104,22 @@
   "failures": {
     "1280605": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-21",
+      "last_attempt": "2026-12-22",
       "parser_version": "2026-12-05.1"
     },
     "1281822": {
       "error": "{\"doc_id\": \"1281822\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1281822.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1281822.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-21",
+      "last_attempt": "2026-12-22",
       "parser_version": "2026-12-05.1"
     },
     "1282168": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2026-12-21",
+      "last_attempt": "2026-12-22",
       "parser_version": "2026-12-05.1"
     },
     "1283313": {
       "error": "{\"doc_id\": \"1283313\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1283313.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1283313.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1283313.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1283313.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2026-12-21",
+      "last_attempt": "2026-12-22",
       "parser_version": "2026-12-05.1"
     }
   },
@@ -893,9 +893,84 @@
       "published_date": "2026-12-21",
       "rows": 1,
       "mirrors": []
+    },
+    "1283551": {
+      "published_date": "2026-12-21",
+      "rows": 7,
+      "mirrors": []
+    },
+    "1283572": {
+      "published_date": "2026-12-21",
+      "rows": 3,
+      "mirrors": []
+    },
+    "1283557": {
+      "published_date": "2026-12-21",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283541": {
+      "published_date": "2026-12-21",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1283540": {
+      "published_date": "2026-12-21",
+      "rows": 5,
+      "mirrors": []
+    },
+    "1282987": {
+      "published_date": "2026-12-21",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283460": {
+      "published_date": "2026-12-21",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283482": {
+      "published_date": "2026-12-21",
+      "rows": 7,
+      "mirrors": []
+    },
+    "1283536": {
+      "published_date": "2026-12-15",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283546": {
+      "published_date": "2026-12-14",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283545": {
+      "published_date": "2026-12-14",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283544": {
+      "published_date": "2026-12-14",
+      "rows": 6,
+      "mirrors": []
+    },
+    "1283537": {
+      "published_date": "2026-12-21",
+      "rows": 4,
+      "mirrors": []
+    },
+    "1283527": {
+      "published_date": "2026-12-17",
+      "rows": 2,
+      "mirrors": []
+    },
+    "1283538": {
+      "published_date": "2026-12-10",
+      "rows": 2,
+      "mirrors": []
     }
   },
   "pause_reason": null,
-  "updated_at": "2026-12-21T15:17:09+08:00",
+  "updated_at": "2026-12-22T15:58:16+08:00",
   "retryablePending": 0
 }
