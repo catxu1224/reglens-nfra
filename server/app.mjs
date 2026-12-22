@@ -197,14 +197,34 @@ export function createApp(pool, config = {}) {
 
   app.post('/api/knowledge/ask', async (req, res) => {
     res.set('Cache-Control', 'no-store');
+    const controller = new AbortController();
+    res.once('close', () => {
+      if (!res.writableEnded) controller.abort();
+    });
     try {
       const profile = req.body?.retrievalOnly === true ? null : await modelProfiles.read(req);
       const input = req.body?.retrievalOnly === true ? { ...req.body, apiKey: '', semantic: false } : { ...req.body, ...profile };
       if (!profile && input.intent === 'internalization') return res.status(409).json({ error: 'model_not_configured' });
-      const answer = await answerRegWiki(input);
+      const streaming = req.get('Accept') === 'application/x-ndjson';
+      function send(event) {
+        if (controller.signal.aborted) return;
+        if (!res.headersSent) res.set({
+          'Content-Type': 'application/x-ndjson; charset=utf-8',
+          'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no',
+        });
+        res.write(JSON.stringify(event) + '\n');
+      }
+      const answer = await answerRegWiki(input, controller.signal, streaming ? send : null);
+      if (controller.signal.aborted) return;
       if (!answer) return res.status(400).json({ error: 'invalid_question_settings' });
+      if (streaming) {
+        send({ type: 'result', result: answer });
+        return res.end();
+      }
       res.json(answer);
     } catch (error) {
+      if (controller.signal.aborted) return;
+      if (res.headersSent) return res.end();
       console.error('RegWiki evidence retrieval failed:', error);
       res.status(503).json({ error: 'knowledge_unavailable' });
     }

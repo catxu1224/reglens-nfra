@@ -70,3 +70,5 @@ button:disabled { cursor:default; opacity:.5; }
 .column-values input { flex:none; margin-top:4px; accent-color:var(--green); }
 .column-filter-actions { display:flex; gap:8px; justify-content:space-between; padding-top:8px; }
 .column-filter-actions button[type="submit"] { background:var(--green); color:#fff; border-color:var(--green); }
+
+.sheet-grid tr.rule-target > :is(th,td) { background: #d7f5df; color: #124830; }

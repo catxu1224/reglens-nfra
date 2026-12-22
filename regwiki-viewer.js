@@ -67,7 +67,9 @@ async function workbook() {
   const valueList = get('#columnValues');
   const conditions = new Map();
   const requestedSheet = Number(params.get('sheet'));
-  const state = { sheet: Number.isInteger(requestedSheet) && requestedSheet >= 0 && requestedSheet <= 999 ? requestedSheet : 0, offset: 0, column: 0 };
+  const requestedRow = Number(params.get('row'));
+  const offset = Number.isInteger(requestedRow) && requestedRow >= 2 && requestedRow <= 1048576 ? Math.floor((requestedRow-2)/50)*50 : 0;
+  const state = { sheet: Number.isInteger(requestedSheet) && requestedSheet >= 0 && requestedSheet <= 999 ? requestedSheet : 0, offset, column: 0 };
   let sequence = 0;
   let optionRequest = 0;
   let menuColumn = 0;
@@ -108,10 +110,11 @@ async function workbook() {
               aria-label="筛选 ${escape(heading)}（${label} 列）" class="${active.has(col) ? 'has-filter' : ''}"><span aria-hidden="true">▾</span></button>
           </div></th>`;
         }).join('')}</tr></thead><tbody>
-        ${info.rows.map(row => `<tr><th scope="row">${row.number}</th>
+        ${info.rows.map(row => `<tr${row.number === requestedRow && info.sheet === requestedSheet ? ' class="rule-target"' : ''}><th scope="row">${row.number}</th>
           ${columns.map((_, index) => `<td>${escape(row.cells[index])}</td>`).join('')}</tr>`).join('')}</tbody></table>
         ${info.rows.length ? '' : '<p class="sheet-empty">没有匹配的行。</p>'}`;
       grid.scrollTop = 0;
+      grid.querySelector('.rule-target')?.scrollIntoView({block:'center'});
       get('#columnsRange').textContent = `${columns[0]}–${columns.at(-1)} 列`;
       get('#rowsRange').textContent = `第 ${Math.floor(info.offset / 50) + 1} 页`;
       get('#previousRows').disabled = info.offset === 0;

@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/styles.css?v=3" />
   <link rel="stylesheet" href="/overrides.css?v=23" />
   <link rel="stylesheet" href="/reg-series.css?v=3" />
-  <link rel="stylesheet" href="/reg-knowledge.css?v=13" />
+  <link rel="stylesheet" href="/reg-knowledge.css?v=16" />
 </head>
 <body class="reg-dashboard">
   <header class="reg-header">
@@ -20,7 +20,7 @@
         <a href="/reglens">RegLens</a>
         <a href="/regwiki" aria-current="page">RegWiki</a>
         <a href="/reginsight">RegInsight</a>
-        <a class="reg-model-nav" href="/settings/model?return=%2Fregwiki%3Fview%3Dassistant">模型设置</a>
+        <a class="reg-model-nav" href="/settings/model?return=%2Fregwiki">模型设置</a>
       </nav>
     </div>
   </header>
@@ -30,7 +30,8 @@
         <span class="brand-icon"><img src="/assets/regwiki-icon.svg" alt="" width="44" height="44" /></span>
         <span class="brand-word">RegWiki<span class="brand-dot">.</span></span>
       </a>
-      <nav class="wiki-nav" aria-label="RegWiki 工作台">
+      <button type="button" id="wikiNavToggle" aria-controls="wikiNav" aria-expanded="false" hidden>目录 ▾</button>
+      <nav id="wikiNav" class="wiki-nav" aria-label="RegWiki 工作台">
         <a class="nav-item" href="/regwiki"><span aria-hidden="true">◈</span>工作台</a>
         <a class="nav-item" href="?view=search"><span aria-hidden="true">◎</span>统一搜索</a>
         <details class="wiki-nav-group">
@@ -63,7 +64,6 @@
           <summary class="nav-item"><span aria-hidden="true">▧</span>知识关联</summary>
           <div class="wiki-nav-children">
             <a class="nav-item" href="?view=graph">共享知识图谱</a>
-            <a class="nav-item" href="?view=assistant">知识问答</a>
             <a class="nav-item" href="?view=saved">收藏与历史</a>
           </div>
         </details>
@@ -80,6 +80,6 @@
       </header>
     </main>
   </div>
-  <script type="module" src="/reg-knowledge.js?v=19"></script>
+  <script type="module" src="/reg-knowledge.js?v=24"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@ export async function inventoryAnswer(pool, nodes, input) {
     WHERE i.id = $1 AND n.id = $2 AND i.status = 'succeeded' AND n.publication_status = 'published'`, [node.import_id, node.id]);
   if (!file) return null;
   let stats;
-  try { stats = await parseUpload(file.source, 'xlsx', { inventory: true }); }
+  try { stats = await parseUpload(file.source, 'xlsx', { inventory: true }, input.signal); }
   catch { return null; }
   if (!stats.total) return null;
   const { sheet, first, last, column, rows, total, groups } = stats;

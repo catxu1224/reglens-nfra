@@ -29,6 +29,21 @@ const server = createApp(null, {
     if (knowledgeCalls === 3) return new Response(null, { status: 402 });
     const { messages } = JSON.parse(options.body);
     const { sources } = JSON.parse(messages[1].content);
+    if (!sources) {
+      assert.equal(JSON.parse(options.body).stream, true);
+      const stream = new ReadableStream({
+        start(controller) {
+          const send = content => controller.enqueue(new TextEncoder().encode('data: ' + JSON.stringify({ choices: [{ delta: { content } }] }) + '\n\n'));
+          send('先显示第一段');
+          setTimeout(() => {
+            send('，随后显示第二段。');
+            controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));
+            controller.close();
+          }, 650);
+        },
+      });
+      return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+    }
     return completion({ insufficient: false, claims: [{
       text: '按交易实需核对结算要件。', citations: [{ id: sources[0].id, quote: sources[0].excerpt.slice(0, 28) }],
     }] });
@@ -57,7 +72,15 @@ try {
   assert.equal(reportCalls, 0);
 
   const wiki = await context.newPage();
-  await wiki.goto(base + '/regwiki?view=assistant');
+  await wiki.goto(base + '/regwiki');
+  await wiki.locator('#qaAsk').waitFor();
+  assert.equal(await wiki.locator('.knowledge-counts strong').count(), 4);
+  assert.equal(await wiki.locator('.wiki-nav a[href="?view=assistant"]').count(), 0);
+  const field = wiki.getByLabel('你的问题');
+  await field.fill('测试换行');
+  await field.press('Control+Enter');
+  assert.equal(await field.inputValue(), '测试换行\n');
+  await wiki.locator('#qaShortcut').selectOption('modifier');
   await openSettings(wiki);
   await wiki.getByText('当前浏览器尚未保存模型配置。').waitFor();
   await wiki.getByLabel('API Key', { exact: true }).fill(apiKey);
@@ -67,9 +90,15 @@ try {
   await wiki.getByText('当前使用 DeepSeek').waitFor();
   assert.equal(await wiki.getByLabel('API Key', { exact: true }).inputValue(), '');
   await wiki.getByRole('link', { name: '返回 RegWiki' }).click();
-  await wiki.getByLabel('你的问题').fill('汇发〔2025〕47号针对跨境贸易轧差净额结算有哪些要求？');
-  await wiki.getByRole('button', { name: '生成带引用的回答' }).click();
+  await field.fill('汇发〔2025〕47号针对跨境贸易轧差净额结算有哪些要求？');
+  assert.equal(await wiki.locator('#qaShortcut').inputValue(), 'modifier');
+  await field.press('Enter');
+  assert.ok((await field.inputValue()).endsWith('\n'));
+  await field.press('Control+Enter');
   await wiki.getByText('按交易实需核对结算要件。').waitFor();
+  await wiki.locator('.qa-ref').first().click();
+  assert.equal(new URL(wiki.url()).hash, '#qa-evidence-S1');
+  assert.equal(await wiki.locator('#qa-evidence-S1 details').getAttribute('open'), '');
 
   const insight = await context.newPage();
   await insight.goto(base + '/reginsight?id=safe-202606-31');
@@ -94,6 +123,33 @@ try {
   await wiki.getByRole('button', { name: '生成带引用的回答' }).click();
   await wiki.getByText(/DeepSeek API 账户余额不足/).waitFor();
   await wiki.getByRole('heading', { name: '检索证据' }).waitFor();
+  await wiki.bringToFront();
+  const mode = wiki.locator('select[name=answerMode]');
+  assert.equal(await mode.inputValue(), 'smart');
+  await field.fill('金融许可证号在哪个网站上可以查询到？');
+  await field.press('Control+Enter');
+  const service = wiki.locator('.qa-service a');
+  await service.waitFor();
+  assert.equal(await service.getAttribute('href'), 'https://xkz.nfra.gov.cn/jr/');
+  await wiki.locator('#qaAsk[data-state=idle]').waitFor();
+  assert.equal(knowledgeCalls, 3);
+  await field.fill('大熊猫一般生活在什么地方？');
+  await field.press('Control+Enter');
+  await wiki.getByText('先显示第一段', { exact: true }).waitFor({ timeout: 4000 });
+  assert.equal(await wiki.locator('#qaAsk').getAttribute('data-state'), 'running');
+  await wiki.getByText('先显示第一段，随后显示第二段。').waitFor();
+  await wiki.locator('#qaAsk[data-state=idle]').waitFor();
+  await wiki.getByRole('heading', { name: 'AI 补充分析' }).waitFor();
+  await mode.selectOption('strict');
+  await field.press('Control+Enter');
+  await wiki.getByText('当前范围内没有找到足够的证据。').waitFor();
+  assert.equal(knowledgeCalls, 4);
+  await mode.selectOption('general');
+  await field.press('Control+Enter');
+  await wiki.getByRole('heading', { name: '通用模型回答' }).waitFor();
+  await wiki.locator('#qaAsk[data-state=idle]').waitFor();
+  assert.equal(knowledgeCalls, 5);
+  assert.equal(await wiki.locator('.qa-ref').count(), 0);
   await page.locator('#regenerateReport').click();
   await page.locator('#reportStatus').getByText(/DeepSeek API 账户余额不足/).waitFor();
 

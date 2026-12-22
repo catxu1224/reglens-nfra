@@ -212,3 +212,120 @@ test('inventory routing respects version, question qualifiers and publication sc
   await ask('有多少张报表？', [node], ['one']);
   assert.equal(reads, 4);
 });
+
+test('disconnecting the question page cancels the upstream model request', {
+  skip: !hasRegWikiCorpus && 'Private RegWiki corpus not mounted', timeout: 20000,
+}, async () => {
+  let started, stopped;
+  const modelStarted = new Promise(resolve => { started = resolve; });
+  const modelStopped = new Promise(resolve => { stopped = resolve; });
+  const app = createApp(null, { regwikiQaFetch: async (_url, { signal }) => {
+    started();
+    return new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => {
+        stopped();
+        reject(signal.reason);
+      }, { once: true });
+    });
+  } });
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const controller = new AbortController();
+  try {
+    const response = fetch(`http://127.0.0.1:${server.address().port}/api/knowledge/ask`, {
+      method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: trade, provider:'deepseek', apiKey:modelKey, regulator:'safe' }),
+    });
+    await Promise.race([modelStarted, response.then(() => assert.fail('Expected pending model call'))]);
+    controller.abort();
+    await assert.rejects(response, { name: 'AbortError' });
+    await modelStopped;
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
+test('RegWiki smart answers separate verified claims from streamed model context and isolate general questions', async () => {
+  const quote = '抵押物净值校验阈值应当按月确认。';
+  let reads = 0;
+  const knowledge = { catalog: async () => {
+    reads++;
+    return { nodes: [{ id: 'test-doc', kind: 'document', title: '制度', data: { regulator: 'nfra', plain_text: quote } }] };
+  } };
+  const requests = [];
+  let bad = false;
+  const ask = createRegWikiQA(null, knowledge, { fetchImpl: async (_, options) => {
+    const request = JSON.parse(options.body);
+    requests.push(request);
+    const parts = request.response_format ? ['{"claims":[', JSON.stringify({
+      text: '按月确认。', citations: [{ id: bad ? 'S99' : 'S1', quote }],
+    }), '],"insufficient":true}'] : ['背景', '解释'];
+    if (!request.stream) return Response.json({ choices: [{ message: { content: parts.join('') } }] });
+    return new Response(parts.map(content => 'data: ' + JSON.stringify({ choices: [{ delta: { content } }] }) + '\n\n').join('') + 'data: [DONE]\n\n',
+      { headers: { 'Content-Type': 'text/event-stream' } });
+  } });
+  const input = { question: '抵押物净值校验阈值是什么？', provider: 'deepseek', apiKey: modelKey, answerMode: 'smart' };
+  const general = await ask({ ...input, answerMode: 'general' });
+  assert.equal(general.modelText, '背景解释');
+  assert.equal(reads, 0);
+  assert.deepEqual(JSON.parse(requests[0].messages[1].content), { question: input.question });
+  assert.equal((await ask({ ...input, answerMode: 'general', apiKey: '' })).status, 'unconfigured');
+  assert.equal(await ask({ ...input, answerMode: 'unknown' }), null);
+  const events = [];
+  const mixed = await ask(input, undefined, event => events.push(event));
+  assert.deepEqual(events.map(e => e.type), ['claim', 'supplement', 'delta', 'delta']);
+  assert.equal(mixed.claims[0].citations[0].quote, quote);
+  assert.equal(mixed.modelText, '背景解释');
+  assert.equal((await ask({ ...input, answerMode: 'strict' })).modelText, undefined);
+  assert.equal((await ask({ ...input, agencies: ['safe'] })).modelText, '背景解释');
+  assert.equal((await ask({ ...input, retrievalOnly: true })).status, 'sources_only');
+  assert.equal(requests.length, 5);
+  bad = true;
+  const rejected = await ask(input, undefined, () => assert.fail('invalid preview'));
+  assert.equal(rejected.reason, 'invalid_citations');
+  assert.equal(requests.length, 6);
+});
+
+test('smart routes lookup questions to direct services and FAQ passages, keeping scope and rules intact', async () => {
+  const nodes = [
+    ['code', '一表通字段定义', '金融许可证号应当填写金融许可证号码，编码规则为机构代码。'],
+    ['faq', '一表通答疑', '金融监管总局官网在线服务可以查询金融许可证信息，网址 https://xkz.nfra.gov.cn/jr/'],
+    ['other', '其他业务', '银行须提交金融许可证号。可在官网查询企业资料。'],
+    ['reply', '同业客户答复', '国家金融监督管理总局官网上可以查询金融许可证号。其他应尽量收集。'],
+  ].map(([id, title, plain_text]) => ({ id, title, kind: 'document', data: { plain_text, regulator: 'nfra' } }));
+  const ask = createRegWikiQA(null, { catalog: async () => ({ nodes }) });
+  const input = { question: '金融许可证号在哪个网站上可以查询到？', answerMode: 'smart' };
+  const result = await ask(input);
+  assert.equal(result.service.url, 'https://xkz.nfra.gov.cn/jr/');
+  assert.deepEqual(result.sources.map(s => s.documentId), ['faq', 'reply']);
+  assert.equal((await ask({ ...input, question: '怎么查保险许可证？' })).service.url, 'https://xkz.nfra.gov.cn/bx/');
+  for (const options of [{ retrievalOnly: true }, { answerMode: 'strict' }, { agencies: ['safe'] },
+    { asOf: '2020-01-01' }, { documentIds: ['code'] }, { question: '金融许可证号编码规则是什么？' },
+    { question: '金融许可证号无法在官网查询时如何填报？' }]) {
+    assert.equal((await ask({ ...input, ...options })).service, undefined);
+  }
+  const empty = createRegWikiQA(null, { catalog: async () => ({ nodes: [] }) });
+  assert.equal((await empty(input)).sources.length, 0);
+  assert.equal((await empty(input)).service.url, result.service.url);
+});
+
+test('smart writing bypasses retrieval and other lookup questions can link to regulator URLs in cited text', async () => {
+  let reads = 0;
+  const quote = '跨境业务查询入口为 https://www.safe.gov.cn/example/query';
+  const ask = createRegWikiQA(null, { catalog: async () => {
+    reads++;
+    return { nodes: [{ id: 'sample', title: '答疑', kind: 'document', data: { plain_text: quote } }] };
+  } }, { fetchImpl: async (_, options) => {
+    const body = JSON.parse(options.body);
+    const content = body.response_format ? JSON.stringify({ insufficient: false, claims: [
+      { text: '通过外汇管理局网站查询。', citations: [{ id: 'S1', quote }] },
+    ] }) : '改写结果';
+    return Response.json({ choices: [{ message: { content } }] });
+  } });
+  const input = { answerMode: 'smart', apiKey: modelKey, provider: 'deepseek' };
+  assert.equal((await ask({ ...input, question: '帮我润色这句话：欢迎参加培训' })).ranking, 'general');
+  assert.equal(reads, 0);
+  const result = await ask({ ...input, question: '跨境业务查询入口在哪里？' });
+  assert.equal(result.claims[0].sourceLink, 'https://www.safe.gov.cn/example/query');
+});

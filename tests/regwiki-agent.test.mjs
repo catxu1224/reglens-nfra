@@ -82,3 +82,61 @@ test('model can look up a label then compute from the full sheet without receivi
   assert.equal(calls,2);
   assert.match(answer.claims[0].text,/共 1 项/);
 });
+
+test('automatic rule lookup scans beyond the text preview, respects version and distinguishes format checks', async () => {
+  const pool = { query:async () => ({rows:[{source:Buffer.from('test')}]}) };
+  const sheet = {name:'四性', index:0, header:3, columns:{A:'校验规则编码',B:'校验表名',C:'数据项编码',D:'数据项名称',E:'校验小类',F:'公式说明',G:'校验性质'},
+    rows:[
+      [2772,['JYH01-1','贷款借据','H010001','借据ID','不为空','【贷款借据】.【借据ID】非空','强制性校验']],
+      [2773,['JYH01-2','贷款借据','H010001','借据ID','格式控制','借据ID非空时长度不超过60位','强制性校验']],
+      [3100,['JYF13-105','票据协议','F130052','借据ID','格式控制','借据ID非空时长度不超过64位','强制性校验']],
+      [3101,['JYF14-1','其他表','F140001','原借据ID','非空','原借据ID必填','强制性校验']],
+      [3102,['JYF15-1','其他表','F150001','客户ID','不为空','当发生贷款时客户ID不得为空','提示性校验']],
+    ]};
+  const agent=createSheetAgent(pool,()=>assert.fail('unexpected model request'),async()=>({sheets:[sheet]}));
+  const book = version => ({...node,id:'n'+version,import_id:'i'+version,title:'一表通'+version+'检核规则'});
+  const ask=(question,books=[book('2.0'),book('2.1')],opts={})=>agent(books,{question,documentIds:[],analysisMode:'auto',...opts});
+  const answer=await ask('查询下一表通2.0借据id字段是否有非空校验？');
+  assert.equal(answer.sources.length,1);
+  assert.equal(answer.sources[0].documentId,'n2.0');
+  assert.match(answer.sources[0].wikiUrl,/sheet=0&row=2772/);
+  assert.equal(answer.analysis.tables[0].rows.length,1);
+  assert.equal(answer.analysis.tables[0].rows[0][4],'JYH01-1');
+  assert.match((await ask('一表通2.0票据协议借据ID是否必填')).claims[0].text,/未检出/);
+  assert.match((await ask('一表通2.0客户ID是否必填')).claims[0].text,/条件性/);
+  assert.equal((await ask('一表通2.0借据ID是否非空',[book('2.1')])).status,'insufficient');
+  assert.equal((await ask('一表通2.0借据ID是否非空',[book('')])).insufficient,true);
+  assert.equal((await ask('一表通H010001是否非空',[book('')])).analysis.tables[0].rows.length,1);
+  assert.equal(await ask('一表通借据ID是否必填',undefined,{retrievalOnly:true}),undefined);
+  assert.equal(await ask('一表通借据ID是否必填',undefined,{analysisMode:'text'}),undefined);
+});
+
+test('field rule enumeration returns direct, multi-set and formula-only evidence without model generation', async () => {
+  const pool = { query:async () => ({rows:[{source:Buffer.from('test')}]}) };
+  const sheets = [
+    {name:'四性',index:0,columns:{A:'校验规则编码',B:'校验表名',C:'数据项编码',D:'数据项名称',E:'校验小类',F:'公式说明'},rows:[
+      [2772,['J1','贷款借据','H010001','借据ID','不为空','借据ID非空']],
+      [2773,['J2','贷款借据','H010001','借据ID','格式控制','借据ID非空时长度不超过60位']],
+      [2774,['J3','贷款借据','H010002','原借据ID','唯一性','【贷款借据】.【原借据ID】唯一']]]},
+    {name:'一致性',index:1,columns:{A:'校验规则编码',B:'A集合/校验表名',C:'A集合/数据项编码',D:'A集合/数据项名称',
+      E:'B集合/校验表名',F:'B集合/数据项编码',G:'B集合/数据项名称',H:'校验小类',I:'公式说明'},rows:[
+      [153,['R1','共同债务人','C060007','借据ID','贷款借据','H010001','借据ID','相同数据一致性','【共同债务人】.【借据ID】应存在于【贷款借据】.【借据ID】']],
+      [154,['R2','共同债务人','C060006','借款人ID','贷款借据','H010001','借据ID','关联数据一致性','校验公式']]]},
+    {name:'记录',index:2,columns:{A:'校验规则编码',B:'校验小类',C:'公式说明（示例）'},rows:[
+      [11,['X1','跨系统','按照【8.1贷款借据】.【借据ID】关联']],
+      [12,['X2','跨系统','按照【8.1贷款借据】.【原借据ID】关联']],
+      [13,['X3','跨期','同一“协议ID、机构ID、借据ID”下']]]},
+  ];
+  const agent=createSheetAgent(pool,()=>assert.fail('unexpected external model'),async()=>({sheets}));
+  const ask=question=>agent([{...node,title:'一表通2.0检核规则'}],{question,analysisMode:'auto',documentIds:[],apiKey:'fake-key'});
+  const result=await ask('针对借据id字段有哪些校验规则');
+  assert.equal(result.status,'answered');
+  assert.match(result.claims[0].text,/命中 4 条规则/);
+  assert.deepEqual(result.analysis.tables.map(t=>t.rows.map(row=>row[1])),[['J1','J2'],['R1','R2'],['X1','X3']]);
+  assert.match(result.analysis.tables[1].rows[0][2],/C060007.*H010001/);
+  assert.match(result.sources[2].wikiUrl,/sheet=2&row=11/);
+  assert.deepEqual((await ask('贷款借据表借据ID有哪些检核规则')).analysis.tables.map(t=>t.rows.length),[2,2,1]);
+  assert.deepEqual((await ask('C060007有哪些校验规则')).analysis.tables[0].rows.map(r=>r[1]),['R1']);
+  assert.equal((await ask('一表通2.1借据ID有哪些校验规则')).status,'insufficient');
+  assert.equal((await ask('借据ID是否有非空校验')).analysis.tables[0].rows.length,1);
+});

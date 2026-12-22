@@ -1,3 +1,4 @@
+import { validationRequest, ruleBooks, validationAnswer } from './regwiki-validation.mjs';
 import { qaCollection, reportingDirectoryById } from '../reporting-directories.mjs';
 import { parseUpload } from './regwiki-parser.mjs';
 import { tools, executePlan, columnIndex } from './regwiki-tools.mjs';
@@ -102,7 +103,7 @@ async function planWithModel(sheets, input, post) {
     const response = await post(endpoint, input.apiKey, {
       model: input.model, messages, tools: attempt < 2 ? [...tools, lookup] : tools, tool_choice: 'auto', max_tokens: 900,
       ...(input.provider === 'deepseek' ? { thinking: { type: 'disabled' } } : { enable_thinking: false }),
-    }, 25000);
+    }, 25000, input.signal);
     const calls = response.choices?.[0]?.message?.tool_calls;
     if (calls?.length !== 1) return;
     const fn = calls[0].function;
@@ -125,7 +126,7 @@ export function createSheetAgent(pool, post, parse = parseUpload) {
   // Import UUIDs are immutable. Scope and publication are checked before every cache lookup.
   const cache = new Map();
   let size = 0;
-  async function load(node) {
+  async function load(node, signal) {
     const hit = cache.get(node.import_id);
     const { rows: [file] } = await pool.query(`SELECT CASE WHEN $3::boolean THEN NULL ELSE i.source END AS source
       FROM regwiki_imports i JOIN reg_knowledge_nodes n ON n.id=i.draft_id
@@ -133,7 +134,7 @@ export function createSheetAgent(pool, post, parse = parseUpload) {
     [node.import_id, node.id, Boolean(hit)]);
     if (!file) throw new Error('unavailable');
     if (hit) return hit.sheets;
-    const { sheets } = await parse(file.source, 'xlsx', { structure: true });
+    const { sheets } = await parse(file.source, 'xlsx', { structure: true }, signal);
     const weight = JSON.stringify(sheets).length;
     if (!cache.has(node.import_id) && weight <= 12000000) {
       while (size + weight > 12000000 || cache.size >= 8) {
@@ -149,23 +150,25 @@ export function createSheetAgent(pool, post, parse = parseUpload) {
   return async (nodes, input) => {
     const q = input.question;
     const forced = input.analysisMode === 'sheet';
-    if (input.retrievalOnly || input.analysisMode === 'text' || (!forced && !intent.test(q))) return;
+    const validation = validationRequest(q);
+    if (input.retrievalOnly || input.analysisMode === 'text' || (!validation && !forced && !intent.test(q))) return;
     const selected = input.documentId || input.documentIds.length;
     const books = nodes.filter(n => n.import_id && qaCollection(n) && /\.xlsx$/i.test(n.filename));
     const named = books.filter(n => {
       const dir = reportingDirectoryById.get(n.data.reporting_directory);
       return (dir && normalize(q).includes(normalize(dir.title))) || normalize(q).includes(normalize(n.title));
     });
-    if (!forced && !named.length && !subject.test(q) && !/分组|去重|列出|求和|交集|差集|筛选/.test(q)) return;
-    const candidates = !selected && named.length && !/与|对比|比对|差异|跨表|关联|交集|差集/.test(q) ? named : books;
+    if (!validation && !forced && !named.length && !subject.test(q) && !/分组|去重|列出|求和|交集|差集|筛选/.test(q)) return;
+    const candidates = validation ? ruleBooks(books, validation) : !selected && named.length && !/与|对比|比对|差异|跨表|关联|交集|差集/.test(q) ? named : books;
     const fail = notice => ({ status: 'insufficient', ranking: 'analysis', claims: [], sources: [], notice });
-    if (!candidates.length) return forced ? fail('所选范围内没有已发布的 Excel 文件。') : undefined;
+    if (!candidates.length) return forced || (validation && /一表通|四性/.test(q)) ? fail('所选范围内没有已发布的 Excel 文件。') : undefined;
     if (candidates.length > 8) return fail('候选工作簿超过 8 份，请指定资料后重试。');
     const sheets = [];
     let cells = 0;
     try {
       for (const node of candidates) {
-        for (const sheet of await load(node)) {
+        input.signal?.throwIfAborted();
+        for (const sheet of await load(node, input.signal)) {
           cells += sheet.rows.reduce((n, row) => n + row[1].length, 0);
           if (cells > 1500000) return fail('分析范围过大，请减少同时选择的工作簿。');
           sheets.push({ ...sheet, node, id: 'T' + (sheets.length + 1) });
@@ -173,6 +176,7 @@ export function createSheetAgent(pool, post, parse = parseUpload) {
       }
     } catch { return fail('无法完整解析候选工作簿，请缩小资料范围或检查文件后重试。'); }
     if (!sheets.length) return fail('未找到可分析的表头，请检查工作表和数据格式。');
+    if (validation) return validationAnswer(sheets, validation);
     const local = localPlan(sheets, q);
     if (local) return executePlan(sheets, ...local);
     if (input.apiKey) {

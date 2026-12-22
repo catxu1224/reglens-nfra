@@ -3,7 +3,7 @@ import { modelErrorMessage, modelProviderNames, readModelProfile } from './model
 const workspace = document.querySelector('#knowledgeWorkspace');
 const params = new URLSearchParams(location.search);
 const product = workspace.dataset.product;
-const view = params.get('view') || 'home';
+const view = params.get('view') === 'assistant' ? 'home' : params.get('view') || 'home';
 const query = params.get('q') || '';
 const requestedId = params.get('id');
 const regulators = { nfra: '国家金融监督管理总局', pboc: '中国人民银行', safe: '国家外汇管理局' };
@@ -196,7 +196,7 @@ function detail(node, graph, corpus, workbook) {
       </section>
       <section class="panel knowledge-panel"><h2>知识关联</h2>${relatedLinks(graph)}
         <p><a href="${wikiUrl('graph', node.id)}">在共享知识图谱中查看</a></p>
-        ${['document', 'report'].includes(node.kind) ? `<p><a href="${wikiUrl('assistant', node.id)}">就此资料提问</a>
+        ${['document', 'report'].includes(node.kind) ? `<p><a href="${wikiUrl('home', node.id)}">就此资料提问</a>
           ${node.kind === 'document' ? ` · <a href="${insightUrl(node.id)}">在 RegInsight 中内化此制度</a>` : ''}</p>` : ''}
       </section>
     </div>
@@ -331,29 +331,124 @@ function selectWikiMenu() {
   }
 }
 
+const sourceNumber = id => String(id).replace(/^S(?=\d+$)/, '');
+function citedText(claim) {
+  const refs = new Map(claim.citations.map(({ id, quote }) => [id, quote]));
+  const used = new Set();
+  function link(id) {
+    if (!refs.has(id)) return '';
+    used.add(id);
+    const number = escape(sourceNumber(id));
+    return `<sup><a class="qa-ref" href="#qa-evidence-${escape(id)}" aria-label="查看证据 ${number}" title="${escape(refs.get(id))}">[${number}]</a></sup>`;
+  }
+  const text = escape(claim.text).replace(/\[(S?\d+)\]/g, (mark, id) => {
+    const key = id.startsWith('S') ? id : 'S' + id;
+    return refs.has(key) ? link(key) : mark;
+  });
+  const linkToPage = claim.sourceLink ? ` <a href="${escape(claim.sourceLink)}" target="_blank" rel="noopener noreferrer">打开原文中的查询页 ↗</a>` : '';
+  return text + linkToPage + [...refs.keys()].filter(id => !used.has(id)).map(link).join('');
+}
+
 function analysisTables(result) {
   if (!result.analysis) return '';
   const { planner, tool, tables } = result.analysis;
-  const titles = { analyze_sheet: '全表统计', match_keys: '跨表关联', compare_keys: '清单比对' };
-  return `<section class="qa-analysis"><p class="qa-meta">${planner === 'model' ? '模型选择工具' : '本地规则识别'} · ${titles[tool]} · 本地计算</p>
-    ${result.sources.map(s => `<p class="qa-method" id="qa-evidence-${escape(s.id)}"><a href="${escape(s.wikiUrl)}" target="_blank" rel="noopener">[${escape(s.id)}] ${escape(s.title)} ↗</a> ${escape(s.excerpt)}</p>`).join('')}
-    ${tables.map(table => `<h3>${escape(table.title)}</h3><div class="qa-table-scroll" tabindex="0">
+  const titles = { field_rules: '字段校验规则明细', validation: '字段非空校验核查', analyze_sheet: '全表统计', match_keys: '跨表关联', compare_keys: '清单比对' };
+  return `<section class="qa-analysis" data-tool="${escape(tool)}"><p class="qa-meta">${planner === 'model' ? '模型选择工具' : '本地规则识别'} · ${titles[tool]} · 本地计算</p>
+    ${result.sources.map(s => `<p class="qa-method" tabindex="-1" id="qa-evidence-${escape(s.id)}"><a href="${escape(s.wikiUrl)}" target="_blank" rel="noopener">[${escape(sourceNumber(s.id))}] ${escape(s.title)} ↗</a> ${escape(s.excerpt)}</p>`).join('')}
+    ${tables.map(table => `<h3>${escape(table.title).replace(/^\[S(\d+)\]/, '[$1]')}</h3><div class="qa-table-scroll" tabindex="0">
       <table><thead><tr>${table.headers.map(h => `<th>${escape(h)}</th>`).join('')}</tr></thead>
-      <tbody>${table.rows.map(row => `<tr>${row.map(value => `<td>${escape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <tbody>${table.rows.map(row => `<tr>${row.map((value,i) => `<td>${table.sheetUrl && !i ? `<a href="${escape(table.sheetUrl)}&amp;row=${Number(value)}" target="_blank" rel="noopener">${escape(value)} ↗</a>` : escape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </div>`).join('')}</section>`;
+}
+
+function modelPanel(general, partial, text = '') {
+  const note = general ? '未检索知识库' : partial ? '仅上方结论有原文依据' : '当前范围内未找到足够依据';
+  return `<section class="panel knowledge-panel qa-answer qa-model-text"><h2>${general ? '通用模型回答' : 'AI 补充分析'}</h2>
+    <small>${note} · 以下内容由模型生成，未经原文核验</small><div>${escape(text)}</div></section>`;
+}
+
+function servicePanel(service, guidance = service.guidance) {
+  return `<section class="panel knowledge-panel qa-answer qa-service"><h2>官方查询入口</h2>
+    <a href="${escape(service.url)}" target="_blank" rel="noopener noreferrer">${escape(service.title)} ↗</a>
+    <p class="qa-meta">${escape(service.url)}</p><div>${escape(guidance)}</div></section>`;
+}
+
+async function progressiveAnswer(response, results, input, signal) {
+  let result, list, model, count = 0, displayed = 0, generalResponse = false;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  async function type(node, text) {
+    const chars = Array.from(text);
+    const size = Math.max(3, Math.ceil(chars.length / 45));
+    for (let i = 0; i < chars.length; i += size) {
+      signal.throwIfAborted();
+      if (reduced || document.hidden || displayed >= 6000) {
+        node.append(chars.slice(i).join(''));
+        break;
+      }
+      node.append(chars.slice(i, i + size).join(''));
+      displayed += size;
+      if (i + size < chars.length || model === node) await new Promise(resolve => setTimeout(resolve, 25));
+    }
+  }
+  async function showClaim(claim) {
+    signal.throwIfAborted();
+    if (!list) {
+      const title = result?.analysis || result?.ranking === 'inventory' ? '计算结果' : '知识库依据';
+      results.innerHTML = `<section class="panel knowledge-panel qa-answer"><h2>${title}</h2><ol></ol></section>`;
+      list = results.querySelector('ol');
+    }
+    const item = document.createElement('li');
+    list.append(item);
+    await type(item, claim.text);
+    count++;
+  }
+  function startModel() {
+    results.insertAdjacentHTML('beforeend', modelPanel(input.answerMode === 'general' || generalResponse, count));
+    model = results.querySelector('.qa-model-text div');
+  }
+  if (response.headers?.get('content-type')?.includes('application/x-ndjson')) {
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        signal.throwIfAborted();
+        const event = JSON.parse(line);
+        if (event.type === 'claim') await showClaim(event.claim);
+        if (event.type === 'supplement') { generalResponse = event.general; startModel(); }
+        if (event.type === 'delta') await type(model, event.text);
+        if (event.type === 'result') result = event.result;
+      }
+    }
+    if (!result) throw new Error('incomplete_answer');
+  } else result = await response.json();
+  signal.throwIfAborted();
+  if (result.service) {
+    results.innerHTML = servicePanel(result.service, '');
+    await type(results.querySelector('.qa-service div'), result.service.guidance);
+  }
+  for (const claim of result.claims.slice(count)) await showClaim(claim);
+  if (result.modelText && !model?.textContent) {
+    if (!model) startModel();
+    await type(model, result.modelText);
+  }
+  return result;
 }
 
 function renderAssistantResult(result, asOf, { retrievalOnly = false } = {}) {
   const status = {
     sources_only: retrievalOnly ? '' : '已找到相关资料。可在模型设置中保存 API Key 后生成带引用的回答。',
-    insufficient: result.notice || '库内证据不足，暂无法回答此问题。',
-    model_error: `${modelErrorMessage(result.reason, result.provider)} 下方仍可查看检索结果。`,
+    insufficient: result.notice || (result.sources.length ? '已找到相关片段，但未生成可核验的结论。请查看下方原文。' : '当前范围内没有找到足够的证据。'),
+    unconfigured: '请先在模型设置中保存 API Key，再使用通用模型。',
+    model_error: modelErrorMessage(result.reason, result.provider) + (result.sources.length ? ' 下方仍可查看检索结果。' : ''),
   };
   const origins = { analysis: '工作表分析', inventory: 'Excel 全表计算', published: '已发布正文', uploaded: '上传资料', official: '官方正文', official_attachment: '官方附件', compilation: '制度汇编', knowledge: 'RegWiki 知识条目' };
-  const answer = result.claims.length ? `<section class="panel knowledge-panel qa-answer"><h2>${result.analysis || result.ranking === 'inventory' ? '计算结果' : '回答'}</h2>
-    <ol>${result.claims.map(claim => `<li>${escape(claim.text)}
-      <div class="qa-citations">${claim.citations.map(({ id, quote }) =>
-        `<a href="#qa-evidence-${escape(id)}" title="${escape(quote)}">[${escape(id)}]</a>`).join(' ')}</div></li>`).join('')}</ol>
+  const answer = result.claims.length ? `<section class="panel knowledge-panel qa-answer"><h2>${result.analysis || result.ranking === 'inventory' ? '计算结果' : '知识库依据'}</h2>
+    <ol>${result.claims.map(claim => `<li>${citedText(claim)}</li>`).join('')}</ol>
     ${analysisTables(result)}
     ${result.insufficient ? '<p class="knowledge-notice">现有证据只支持部分回答。</p>' : ''}</section>` : '';
   const evidence = result.analysis ? '' : result.sources.map(source => {
@@ -364,7 +459,7 @@ function renderAssistantResult(result, asOf, { retrievalOnly = false } = {}) {
       .filter(Boolean).map(escape).join(' · ');
     const quotes = result.ranking === 'inventory' ? [] : [...new Set(result.claims.flatMap(claim => claim.citations.filter(citation => citation.id === source.id).map(citation => citation.quote)))];
     return `<article class="panel knowledge-panel qa-evidence" id="qa-evidence-${escape(source.id)}" tabindex="-1">
-      <h3><span class="qa-source-tag">${escape(source.id)}</span> <a href="${escape(source.wikiUrl)}">${escape(source.title)}</a></h3>
+      <h3><span class="qa-source-tag">[${escape(sourceNumber(source.id))}]</span> <a href="${escape(source.wikiUrl)}">${escape(source.title)}</a></h3>
       ${context ? `<p class="qa-meta">${context}</p>` : ''}
       <p class="qa-meta">${locator}</p>
       ${quotes.map(quote => `<blockquote class="knowledge-original">${escape(quote)}</blockquote>`).join('')}
@@ -373,9 +468,10 @@ function renderAssistantResult(result, asOf, { retrievalOnly = false } = {}) {
         ${source.originalUrl ? `<a href="${escape(source.originalUrl)}" target="_blank" rel="noreferrer">打开官方来源</a>` : ''}</p>
     </article>`;
   }).join('');
-  return answer + (status[result.status] ? `<p class="knowledge-notice" role="status">${escape(status[result.status])}</p>` : '')
+  const model = result.modelText ? modelPanel(result.ranking === 'general', result.claims.length, result.modelText) : '';
+  return (result.service ? servicePanel(result.service) : '') + answer + model + (status[result.status] ? `<p class="knowledge-notice" role="status">${escape(status[result.status])}</p>` : '')
     + (result.ranking === 'lexical_fallback' ? '<p class="knowledge-notice">语义重排暂不可用，已展示本地检索结果。</p>' : '')
-    + (evidence ? `<section><h2>${result.claims.length ? '回答依据与相关资料' : '检索证据'}</h2>
+    + (evidence ? `<section><h2>${result.service ? '库内相关资料' : result.claims.length ? '回答依据与相关资料' : '检索证据'}</h2>
       ${asOf ? `<p class="qa-meta">指定日期 ${escape(asOf)}。结果已排除已知在该日期之后发布或生效的资料，历史效力请结合公告核对。</p>` : ''}
       <div class="knowledge-items">${evidence}</div></section>` : '');
 }
@@ -484,96 +580,218 @@ function bindScope(form, nodes, scoped) {
 
 function renderAssistant(nodes) {
   const scoped = nodes.find(node => node.id === requestedId && ['document', 'report'].includes(node.kind));
-  const examples = [
-    '一表通按表名统计字段数量',
-    '一表通字段名包含“证件”的字段有多少个',
-    '一表通有多少个字段被四性规则覆盖',
-    '汇发〔2025〕47号针对跨境贸易轧差净额结算有哪些要求？',
-    '《商业银行资本管理办法》第二十六条的最低资本充足率要求是什么？',
-  ];
-  workspace.innerHTML = heading('制度知识问答', '围绕监管制度、报送口径和指标提问，逐条查看回答引用的原文。')
-    + `<form class="panel knowledge-panel qa-form" id="qaForm" autocomplete="off">
-      ${renderScope()}
-      <div class="qa-mode"><label>问答方式 <select name="analysisMode">
-        <option value="auto">自动选择</option><option value="sheet">Excel 数据分析</option><option value="text">制度原文问答</option>
-      </select></label><small>支持筛选、去重、求和、分组及跨表比对。模型规划时仅发送问题、文件名、表结构、部分分类值和匹配的名称，原表在服务器计算。</small></div>
-      <label class="knowledge-field">你的问题<textarea name="question" minlength="2" maxlength="420" required
-        placeholder="输入制度名称、文号、条款号或具体业务问题">${escape(query)}</textarea></label>
-      ${scoped ? '' : `<div class="qa-examples" aria-label="示例问题">${examples.map(example =>
-        `<button type="button" data-example="${escape(example)}">${escape(example)}</button>`).join('')}</div>`}
-      <div class="qa-model-actions">
-        <button type="submit" id="qaAsk">检索制度证据</button>
-        <button type="submit" id="qaRetrieve" hidden>仅检索原文</button>
-        <small id="qaModelStatus" aria-live="polite"></small>
-        <a class="qa-model-link" href="${settingsUrl()}">打开共享模型设置</a>
+  const kinds = ['document', 'report', 'metric', 'term'];
+  const examples = ['针对借据ID字段有哪些校验规则？', '一表通按表名统计字段数量', '商业银行资本充足率的最低监管要求是多少？'];
+  const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ Cmd' : 'Ctrl';
+  workspace.innerHTML = `<div class="knowledge-items knowledge-counts">${kinds.map(kind =>
+    `<div class="panel knowledge-panel"><strong>${nodes.filter(node => node.kind === kind).length}</strong><a href="${wikiUrl(kind)}">${labels[kind]}</a></div>`).join('')}</div>
+    <form class="panel knowledge-panel qa-form" id="qaForm" autocomplete="off">
+      <div class="qa-head">
+        <h1>知识问答</h1>
+        <a id="qaModelStatus" href="${settingsUrl()}" aria-live="polite">模型设置</a>
       </div>
+      <div class="qa-composer">
+        <textarea name="question" aria-label="你的问题" minlength="2" maxlength="420" required
+          placeholder="输入问题，查询监管制度、报送口径或分析已上传的表格…">${escape(query)}</textarea>
+        <div class="qa-toolbar">
+          <select id="qaShortcut" aria-label="发送快捷键" title="发送快捷键">
+            <option value="enter">回车发送 · ${modifier} + 回车换行</option>
+            <option value="modifier">回车换行 · ${modifier} + 回车发送</option>
+          </select>
+          <button type="button" id="qaRetrieve">仅检索原文</button>
+          <button type="submit" id="qaAsk" aria-label="生成带引用的回答"></button>
+        </div>
+      </div>
+      ${scoped ? '' : `<div class="qa-examples" aria-label="示例问题"><span>试试</span>${examples.map(example =>
+        `<button type="button" data-example="${escape(example)}">${escape(example)}</button>`).join('')}</div>`}
+      <fieldset class="qa-options-panel" aria-label="问答设置">
+        ${renderScope()}
+        <div class="qa-mode"><label>问答方式 <select name="answerMode">
+          <option value="smart">智能问答</option><option value="strict">严格知识库</option><option value="general">通用模型</option>
+        </select></label><label id="qaAnalysis">分析方式 <select name="analysisMode">
+          <option value="auto">自动选择</option><option value="sheet">Excel 数据分析</option><option value="text">制度原文问答</option>
+        </select></label><small id="qaModeHint"></small></div>
+      </fieldset>
     </form>
     <p id="qaStatus" role="status"></p>
     <div id="qaResults"></div>`;
   const form = workspace.querySelector('#qaForm');
   const controls = form.elements;
+  const field = controls.question;
   const status = workspace.querySelector('#qaStatus');
   const results = workspace.querySelector('#qaResults');
   const button = form.querySelector('#qaAsk');
   const retrieve = form.querySelector('#qaRetrieve');
+  const shortcut = form.querySelector('#qaShortcut');
   const modelStatus = form.querySelector('#qaModelStatus');
+  const options = form.querySelector('.qa-options-panel');
+  const examplesButtons = form.querySelectorAll('[data-example]');
+  const readScope = bindScope(form, nodes, scoped);
+  results.addEventListener('click', event => {
+    const ref = event.target.closest('a.qa-ref');
+    if (!ref) return;
+    const evidence = document.getElementById(ref.hash.slice(1));
+    if (evidence) {
+      const details = evidence.querySelector('details');
+      if (details) details.open = true;
+      evidence.focus({ preventScroll: true });
+    }
+  });
   let configured = false;
   async function updateModel() {
     try {
       const profile = await readModelProfile();
       configured = profile.configured;
-      modelStatus.textContent = configured ? `${modelProviderNames[profile.provider]} · ${profile.model}` : '尚未配置模型';
+      modelStatus.textContent = configured ? `${modelProviderNames[profile.provider]} · ${profile.model}　模型设置` : '尚未配置模型 · 前往设置';
     } catch {
-      modelStatus.textContent = '模型配置暂时无法读取';
+      modelStatus.textContent = '模型配置暂时无法读取 · 前往设置';
     }
-    retrieve.hidden = !configured;
-    button.textContent = configured ? '生成带引用的回答' : '检索与计算';
   }
-  for (const example of form.querySelectorAll('[data-example]')) {
-    example.addEventListener('click', () => {
-      controls.question.value = example.dataset.example;
-      controls.question.focus();
-    });
-  }
-  const readScope = bindScope(form, nodes, scoped);
   updateModel();
   window.addEventListener('pageshow', event => { if (event.persisted) updateModel(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updateModel(); });
-  form.addEventListener('submit', async event => {
+
+  const preference = 'regwiki.qa.shortcut';
+  try { if (localStorage.getItem(preference) === 'modifier') shortcut.value = 'modifier'; } catch {}
+  shortcut.onchange = () => { try { localStorage.setItem(preference, shortcut.value); } catch {} };
+  const actions = {
+    idle: ['生成带引用的回答', '<path d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'],
+    running: ['停止生成', '<rect x="5" y="5" width="14" height="14" rx="2"/>'],
+    paused: ['继续生成', '<path d="M6 4a1 1 0 0 1 1.5-.86l13 8a1 1 0 0 1 0 1.72l-13 8A1 1 0 0 1 6 20Z"/>'],
+  };
+  let active = null;
+  let pending = null;
+  function setState(state) {
+    const [defaultLabel, icon] = actions[state];
+    const label = state === 'idle' && controls.answerMode.value === 'general' ? '发送给通用模型' : defaultLabel;
+    const busy = state === 'running';
+    button.dataset.state = state;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">${icon}</svg>`;
+    button.type = busy ? 'button' : 'submit';
+    results.setAttribute('aria-busy', String(busy));
+    field.readOnly = busy;
+    options.disabled = retrieve.disabled = busy;
+    for (const example of examplesButtons) example.disabled = busy;
+  }
+  function updateMode() {
+    const mode = controls.answerMode.value;
+    const general = mode === 'general';
+    form.querySelector('#qaAnalysis').hidden = general;
+    // A missing document selection should only block operations that use the scope.
+    button.formNoValidate = general;
+    form.querySelector('#qaModeHint').textContent = {
+      smart: '按问题选择官方查询入口、知识库或通用模型。表格统计由服务器计算。',
+      strict: '只根据所选资料回答，证据不足时不使用模型常识补充。',
+      general: '仅向模型发送问题。上方范围只用于「仅检索原文」。',
+    }[mode];
+    if (!active && !pending) setState('idle');
+  }
+  controls.answerMode.onchange = updateMode;
+  updateMode();
+  function discardPause() {
+    if (!pending || active) return;
+    pending = null;
+    setState('idle');
+    status.textContent = '';
+  }
+  field.addEventListener('input', discardPause);
+  options.addEventListener('change', discardPause);
+  options.addEventListener('click', event => {
+    if (event.target.closest('[data-agency], [data-remove]')) discardPause();
+  });
+  for (const example of examplesButtons) example.onclick = () => {
+    discardPause();
+    field.value = example.dataset.example;
+    field.focus();
+  };
+  field.onkeydown = event => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    const modified = event.ctrlKey || event.metaKey;
+    if (active || event.repeat) { event.preventDefault(); return; }
+    if (event.shiftKey || event.altKey) return;
+    const send = shortcut.value === 'modifier' ? modified : !modified;
+    if (send) {
+      event.preventDefault();
+      if (pending?.retrievalOnly) discardPause();
+      form.requestSubmit(button);
+    } else if (modified) {
+      event.preventDefault();
+      if (field.value.length - (field.selectionEnd - field.selectionStart) < field.maxLength) {
+        field.setRangeText('\n', field.selectionStart, field.selectionEnd, 'end');
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+  };
+  button.addEventListener('click', event => {
+    if (!active) return;
     event.preventDefault();
-    const retrievalOnly = event.submitter === retrieve;
-    const input = {
-      ...readScope(), analysisMode: controls.analysisMode.value, question: controls.question.value, retrievalOnly, asOf: controls.asOf.value,
-    };
+    active.abort();
+    active = null;
+    setState('paused');
+    status.textContent = '已暂停。点击继续，按原问题和范围重新发起请求。修改问题或范围可开始新提问。';
+  });
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!active) run(pending || snapshot(false));
+  };
+  retrieve.onclick = () => {
+    if (!active && form.reportValidity()) run(snapshot(true));
+  };
+  function snapshot(retrievalOnly) {
+    if (!retrievalOnly && controls.answerMode.value === 'general') {
+      return { answerMode: 'general', question: field.value.trim(), agencies: [], documentIds: [], retrievalOnly };
+    }
+    return { ...readScope(), answerMode: retrievalOnly ? 'strict' : controls.answerMode.value, analysisMode: controls.analysisMode.value, question: field.value.trim(),
+      retrievalOnly, asOf: controls.asOf.value };
+  }
+  async function run(input) {
+    if (input.answerMode === 'general' && !field.reportValidity()) return;
+    if (input.question.length < 2) { status.textContent = '请至少输入两个有效字符。'; field.focus(); return; }
+    const controller = new AbortController();
+    pending = input;
+    active = controller;
+    const { retrievalOnly } = input;
     const scopeName = [input.agencies.join(' + ').toUpperCase() || '全部机构', scopeLabels[controls.collection.value],
       input.documentIds.length ? `指定 ${input.documentIds.length} 份` : '全部资料'].join(' · ');
-    button.disabled = true;
-    retrieve.disabled = true;
-    status.textContent = input.analysisMode === 'sheet' && !retrievalOnly ? '正在核对工作表并执行计算…' : configured && !retrievalOnly ? '正在检索并生成可核对的回答…' : '正在检索制度正文…';
+    setState('running');
+    status.textContent = input.answerMode === 'general' ? '通用模型正在回答…' : input.answerMode === 'smart' && input.analysisMode === 'auto' ? '正在匹配查询渠道与资料…' : input.analysisMode === 'sheet' && !retrievalOnly ? '正在核对工作表并执行计算…'
+      : configured && !retrievalOnly ? '正在检索并生成带引用的回答…' : '正在检索资料…';
     results.replaceChildren();
+    if (status.getBoundingClientRect().top > window.innerHeight - 180) {
+      form.querySelector('.qa-composer')?.scrollIntoView({ block: 'start' });
+    }
     try {
       const response = await fetch('/api/knowledge/ask', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' }, body: JSON.stringify(input), signal: controller.signal,
       });
+      if (active !== controller) return;
       if (!response.ok) {
         status.textContent = response.status === 400 ? '请检查问题、日期及模型设置。' : '共享知识库暂时无法检索，请稍后重试。';
         return;
       }
-      const result = await response.json();
+      const result = await progressiveAnswer(response, results, input, controller.signal);
+      if (active !== controller) return;
       results.innerHTML = renderAssistantResult(result, input.asOf, { retrievalOnly });
       const matched = new Set(result.sources.map(source => source.documentId));
       const missing = nodes.filter(node => input.documentIds.includes(node.id) && !matched.has(node.id));
-      status.textContent = result.analysis ? `${scopeName}｜已分析 ${matched.size} 份资料、${result.sources.length} 张工作表。`
+      status.textContent = result.service ? '智能问答 · 官方直达页' + (matched.size ? ` · 另有 ${matched.size} 份库内相关资料` : ' · 当前范围内未找到直接相关的库内依据')
+        : result.ranking === 'general' ? '通用模型 · 未检索知识库' : result.analysis ? `${scopeName}｜已分析 ${matched.size} 份资料、${result.sources.length} 张工作表。`
         : result.notice ? scopeName : `${scopeName}｜找到 ${matched.size} 份资料，共 ${result.sources.length} 段证据。`
         + (missing.length ? '以下资料未返回证据：' + missing.map(node => node.title).join('、') : '');
     } catch {
-      status.textContent = '连接中断，请重试。';
+      if (active === controller) {
+        results.replaceChildren();
+        status.textContent = '连接中断，请重试。';
+      }
     } finally {
-      button.disabled = false;
-      retrieve.disabled = false;
-      updateModel();
+      if (active === controller) {
+        active = pending = null;
+        setState('idle');
+      }
     }
-  });
+  }
 }
 
 function renderReportingDirectories(nodes) {
@@ -646,26 +864,13 @@ function renderReportingDirectories(nodes) {
 
 async function renderWiki(nodes) {
   if (view === 'reporting') return renderReportingDirectories(nodes);
-  if (view === 'home') {
-    const kinds = ['document', 'report', 'metric', 'term'];
-    workspace.innerHTML = heading('银行监管数据报送知识百科', '查询制度、报表、指标与数据标准，沿知识关系追溯监管依据。')
-      + catalogForm('search', '', '搜索制度名称、文号、报表或指标')
-      + `<p><a href="${wikiUrl('assistant')}">进入知识问答</a> · <a href="${reportingUrl()}">浏览报送体系目录</a></p>`
-      + note
-      + `<div class="knowledge-items knowledge-counts">${kinds.map(kind => `<div class="panel knowledge-panel"><strong>${nodes.filter(node => node.kind === kind).length}</strong><a href="${wikiUrl(kind)}">${labels[kind]}</a></div>`).join('')}</div>
-        <h2>监管制度</h2>${cards(nodes.filter(node => node.kind === 'document').slice(0, 4))}`;
-    return;
-  }
+  if (view === 'home') return renderAssistant(nodes);
   if (view === 'saved') {
     const byId = new Map(nodes.map(node => [node.id, node]));
     const selected = name => readPersonalList(name).map(id => byId.get(id)).filter(Boolean);
     workspace.innerHTML = heading(labels.saved, '收藏和阅读记录保存在当前浏览器。')
       + '<h2>我的收藏</h2>' + cards(selected('favorites'))
       + '<h2>浏览历史</h2>' + cards(selected('history'));
-    return;
-  }
-  if (view === 'assistant') {
-    renderAssistant(nodes);
     return;
   }
   if (view === 'graph') {
@@ -897,7 +1102,18 @@ async function renderInsight(nodes) {
   await showSource();
 }
 
-if (product === 'wiki') selectWikiMenu();
+if (product === 'wiki') {
+  selectWikiMenu();
+  const toggle = document.querySelector('#wikiNavToggle');
+  if (toggle && view === 'home') {
+    toggle.hidden = false;
+    toggle.onclick = () => {
+      const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? '收起 ▴' : '目录 ▾';
+    };
+  }
+}
 
 try {
   const { nodes } = await getJSON('/api/knowledge');

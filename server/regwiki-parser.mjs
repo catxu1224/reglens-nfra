@@ -3,10 +3,11 @@ import { fileURLToPath } from 'node:url';
 
 const parserPath = fileURLToPath(new URL('../scripts/regwiki_parse.py', import.meta.url));
 
-export function parseUpload(file, format, options) {
+export function parseUpload(file, format, options, signal) {
+  signal?.throwIfAborted();
   return new Promise((resolve, reject) => {
     const child = spawn(process.env.REGWIKI_PYTHON || 'python3', ['-I', parserPath, `.${format}`, ...(options ? [JSON.stringify(options)] : [])], {
-      stdio: ['pipe', 'pipe', 'ignore'],
+      stdio: ['pipe', 'pipe', 'ignore'], signal,
     });
     const timer = setTimeout(() => child.kill('SIGKILL'), 20000);
     let output = '';
