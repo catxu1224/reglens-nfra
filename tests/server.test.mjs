@@ -39,7 +39,7 @@ test('API serves database rows and does not expose seed files', async () => {
     const pages = [
       ['/', /金融监管与合规/],
       ['/reglens', /id="overviewView"/],
-      ['/regwiki', /银行监管数据报送知识百科/],
+      ['/regwiki', /银行业监管知识百科/],
       ['/reginsight', /外规内化工作台/],
     ];
     for (const [path, heading] of pages) {

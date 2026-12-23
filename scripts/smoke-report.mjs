@@ -89,7 +89,7 @@ try {
   await wiki.reload();
   await wiki.getByText('当前使用 DeepSeek').waitFor();
   assert.equal(await wiki.getByLabel('API Key', { exact: true }).inputValue(), '');
-  await wiki.getByRole('link', { name: '返回 RegWiki' }).click();
+  await wiki.getByRole('link', { name: '返回 银行业监管知识百科' }).click();
   await field.fill('汇发〔2025〕47号针对跨境贸易轧差净额结算有哪些要求？');
   assert.equal(await wiki.locator('#qaShortcut').inputValue(), 'modifier');
   await field.press('Enter');
@@ -175,7 +175,7 @@ try {
   await page.locator('#regenerateReport').click();
   await page.locator('#aiSettingsStatus').getByRole('link', { name: '前往模型设置' }).waitFor();
   assert.equal(reportCalls, 4);
-  console.log('Shared model browser smoke passed across RegWiki, RegLens and RegInsight.');
+  console.log('Shared model browser smoke passed across 银行业监管知识百科, RegLens and RegInsight.');
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

@@ -1,5 +1,5 @@
 import { qaAgency, qaCollection, matchesQaScope, qaDocumentLimit, reportingDirectoryList, reportingDirectoryById, safeReportingManual, reportingFileTags, reportingFileTagNames } from './reporting-directories.mjs?v=3';
-import { modelErrorMessage, modelProviderNames, readModelProfile } from './model-settings.js?v=2';
+import { modelErrorMessage, modelProviderNames, readModelProfile } from './model-settings.js?v=3';
 const workspace = document.querySelector('#knowledgeWorkspace');
 const params = new URLSearchParams(location.search);
 const product = workspace.dataset.product;
@@ -46,7 +46,7 @@ async function getJSON(url) {
 
 function heading(title, description) {
   return `<header class="topbar"><div>
-    <p class="eyebrow">${product === 'wiki' ? 'REGWIKI' : 'REGINSIGHT'}</p>
+    <p class="eyebrow">${product === 'wiki' ? '银行业监管知识百科' : 'REGINSIGHT'}</p>
     <h1>${escape(title)}</h1><p class="subtitle">${escape(description)}</p>
   </div></header>`;
 }
@@ -446,7 +446,7 @@ function renderAssistantResult(result, asOf, { retrievalOnly = false } = {}) {
     unconfigured: '请先在模型设置中保存 API Key，再使用通用模型。',
     model_error: modelErrorMessage(result.reason, result.provider) + (result.sources.length ? ' 下方仍可查看检索结果。' : ''),
   };
-  const origins = { analysis: '工作表分析', inventory: 'Excel 全表计算', published: '已发布正文', uploaded: '上传资料', official: '官方正文', official_attachment: '官方附件', compilation: '制度汇编', knowledge: 'RegWiki 知识条目' };
+  const origins = { analysis: '工作表分析', inventory: 'Excel 全表计算', published: '已发布正文', uploaded: '上传资料', official: '官方正文', official_attachment: '官方附件', compilation: '制度汇编', knowledge: '银行业监管知识百科 知识条目' };
   const answer = result.claims.length ? `<section class="panel knowledge-panel qa-answer"><h2>${result.analysis || result.ranking === 'inventory' ? '计算结果' : '知识库依据'}</h2>
     <ol>${result.claims.map(claim => `<li>${citedText(claim)}</li>`).join('')}</ol>
     ${analysisTables(result)}
@@ -1047,7 +1047,7 @@ async function renderInsight(nodes) {
     const document = current;
     const token = ++request;
     source.innerHTML = `<h2>${escape(document.title)}</h2><p>${escape(document.data.summary)}</p>
-      <p><a href="${linkFor(document)}">查看 RegWiki 制度详情</a> · <a href="${wikiUrl('graph', document.id)}">共享知识图谱</a> · <a href="/regwiki?view=search&q=${encodeURIComponent(document.title)}">检索相关处罚</a></p>
+      <p><a href="${linkFor(document)}">查看 银行业监管知识百科 制度详情</a> · <a href="${wikiUrl('graph', document.id)}">共享知识图谱</a> · <a href="/regwiki?view=search&q=${encodeURIComponent(document.title)}">检索相关处罚</a></p>
       <div class="insight-relations"><p role="status">正在查找相关制度依据和处罚…</p></div>`;
     const relations = source.querySelector('.insight-relations');
     try {

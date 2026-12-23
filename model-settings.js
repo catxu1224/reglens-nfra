@@ -25,7 +25,7 @@ function safeReturn() {
   const value = new URLSearchParams(location.search).get('return') || '';
   let target;
   try { target = new URL(value, location.origin); } catch { return null; }
-  const products = { '/regwiki': 'RegWiki', '/reglens': 'RegLens', '/reginsight': 'RegInsight' };
+  const products = { '/regwiki': '银行业监管知识百科', '/reglens': 'RegLens', '/reginsight': 'RegInsight' };
   if (target.origin === location.origin && Object.hasOwn(products, target.pathname)) {
     return { url: target.href, label: products[target.pathname] };
   }
