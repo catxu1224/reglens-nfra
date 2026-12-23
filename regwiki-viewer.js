@@ -14,7 +14,7 @@ async function json(url) {
 }
 function name(value) {
   title.textContent = value;
-  document.title = value + ' · 银行业监管知识百科';
+  document.title = value + ' · RegWiki';
 }
 function link(url, label, external = false) {
   return `<a href="${escape(url)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${label}</a>`;
@@ -343,7 +343,7 @@ async function authorizedDownload(scope) {
       const url = URL.createObjectURL(await response.blob());
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = encoded ? decodeURIComponent(encoded[1]) : plain?.[1] || '银行业监管知识百科-原件';
+      anchor.download = encoded ? decodeURIComponent(encoded[1]) : plain?.[1] || 'RegWiki-原件';
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       status.textContent = '已开始下载。';
