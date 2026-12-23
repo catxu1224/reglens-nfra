@@ -62,7 +62,7 @@ export function flowingPages(pages) {
   });
 }
 
-export function enablePdfReading(root, selector, anchor) {
+export function enablePdfReading(root, selector, anchor, { showToggle = true } = {}) {
   const blocks = Array.from(root.querySelectorAll(selector), element => {
     const parts = element.matches('.pdf-article') ? [...element.children] : [element];
     const originals = parts.map(part => part.textContent);
@@ -85,7 +85,7 @@ export function enablePdfReading(root, selector, anchor) {
     button.textContent = originalMode ? '恢复网页排版' : '查看原始换行';
   }
   button.onclick = () => { originalMode = !originalMode; render(); };
-  if (blocks.some(b => b.originals.join('\n') !== b.flowing.join(''))) {
+  if (showToggle && blocks.some(b => b.originals.join('\n') !== b.flowing.join(''))) {
     if (anchor) anchor.after(button);
     else blocks[0].element.before(button);
   }

@@ -135,8 +135,13 @@ try {
     const paragraph = reader.locator(selector);
     assert.match(await paragraph.textContent(), /监督检查；银行应当配合/);
     assert.doesNotMatch(await paragraph.textContent(), /PDF 第|\n6[0-4]\n/);
-    await reader.getByText('查看原始换行', {exact:true}).click();
-    await reader.getByText('恢复网页排版', {exact:true}).click();
+    if (path.includes('/viewer')) {
+      await reader.getByText('查看原始换行', {exact:true}).click();
+      await reader.getByText('恢复网页排版', {exact:true}).click();
+    } else {
+      assert.doesNotMatch(await reader.locator('.knowledge-corpus').innerText(), /汇编原件与正文|查看原始换行|汇编 · 收录截至/);
+      assert.ok(await reader.locator('.knowledge-corpus a[href="#source-page-61"]').count());
+    }
     let previous = 0;
     for (const width of [390, 1440, 1920]) {
       await reader.setViewportSize({ width, height: 900 });

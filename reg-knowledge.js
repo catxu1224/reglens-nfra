@@ -1,4 +1,4 @@
-import { enablePdfReading, pdfArticle } from './regwiki-reading.mjs?v=3';
+import { enablePdfReading, pdfArticle } from './regwiki-reading.mjs?v=4';
 import { qaAgency, qaCollection, matchesQaScope, qaDocumentLimit, reportingDirectoryList, reportingDirectoryById, safeReportingManual, reportingFileTags, reportingFileTagNames } from './reporting-directories.mjs?v=3';
 import { modelErrorMessage, modelProviderNames, readModelProfile } from './model-settings.js?v=4';
 const workspace = document.querySelector('#knowledgeWorkspace');
@@ -137,8 +137,6 @@ function reportConfiguration(data) {
 function renderCorpus(node, body) {
   const { data } = node;
   return `<section class="panel knowledge-panel knowledge-corpus">
-    <h2>汇编原件与正文</h2>
-    <p>${escape(regulators[data.regulator] || '')}汇编 · 收录截至 ${escape(data.source_as_of)}</p>
     ${body?.sourceDownloads ? `<p><a href="${downloadRequestUrl('source-' + data.source_id)}" target="_blank" rel="noopener">获取汇编原件下载权限</a></p>` : ''}
     ${!body ? '<p>汇编正文暂时无法读取。</p>' : ''}
     ${body && !body.pages.length ? '<p>原汇编标注暂缺或无正文，仅收录目录信息。</p>' : ''}
@@ -902,7 +900,7 @@ async function renderWiki(nodes) {
       ]);
       workspace.innerHTML = detail(node, graph, corpus, workbook);
       for (const panel of workspace.querySelectorAll('.knowledge-corpus')) {
-        enablePdfReading(panel, '.pdf-article', panel.querySelector('h2'));
+        enablePdfReading(panel, '.pdf-article', panel.querySelector('h2'), { showToggle: !node.data.source_id });
       }
       if (node.data.plain_text?.includes('\n')) {
         const file = await getJSON('/api/regwiki/files/' + encoded).catch(() => null);
