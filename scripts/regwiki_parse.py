@@ -157,6 +157,10 @@ def document_view(data, suffix, options):
             read_outline(reader.outline)
         except Exception:
             headings = []
+        if options.get("continuous"):
+            pages = [{"page": i, "text": page.extract_text() or ""}
+                     for i, page in enumerate(reader.pages, 1)]
+            return {"pages": pages, "headings": headings}
         page = min(max(1, options.get("page", 1)), len(reader.pages))
         return {"page": page, "pageCount": len(reader.pages), "headings": headings,
                 "text": (reader.pages[page - 1].extract_text() or "")[:180000]}

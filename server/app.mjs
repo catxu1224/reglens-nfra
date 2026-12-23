@@ -14,7 +14,7 @@ import { corpusSourceFile, loadCorpusIndex, readCorpusBody } from './regwiki-cor
 const root = new URL('../', import.meta.url);
 const publicFiles = [
   'index.html', 'reglens.html', 'regwiki.html', 'regwiki-admin.html', 'regwiki-admin.js', 'reginsight.html',
-  'reg-series.css', 'regwiki-viewer.html', 'regwiki-viewer.js', 'regwiki-viewer.css', 'reporting-directories.mjs', 'model-settings.html', 'model-settings.js', 'reg-knowledge.css', 'reg-knowledge.js', 'app.js', 'ui-upgrade.js', 'trend-upgrade.js',
+  'reg-series.css', 'regwiki-viewer.html', 'regwiki-viewer.js', 'regwiki-viewer.css', 'regwiki-reading.mjs', 'reporting-directories.mjs', 'model-settings.html', 'model-settings.js', 'reg-knowledge.css', 'reg-knowledge.js', 'app.js', 'ui-upgrade.js', 'trend-upgrade.js',
   'home-upgrade.js', 'regulator-tabs.js', 'risk-cloud.js', 'penalty-metrics.js', 'penalty-controls.js',
   'reglens-ask.js', 'reglens-ask.css', 'report.js', 'report-core.mjs', 'report.css',
   'styles.css', 'overrides.css', 'data/china-provinces.json',

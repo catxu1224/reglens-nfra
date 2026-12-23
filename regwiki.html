@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/styles.css?v=3" />
   <link rel="stylesheet" href="/overrides.css?v=23" />
   <link rel="stylesheet" href="/reg-series.css?v=5" />
-  <link rel="stylesheet" href="/reg-knowledge.css?v=16" />
+  <link rel="stylesheet" href="/reg-knowledge.css?v=20" />
 </head>
 <body class="reg-dashboard">
   <header class="reg-header">
@@ -33,18 +33,9 @@
       <button type="button" id="wikiNavToggle" aria-controls="wikiNav" aria-expanded="false" hidden>目录 ▾</button>
       <nav id="wikiNav" class="wiki-nav" aria-label="RegWiki 工作台">
         <a class="nav-item" href="/regwiki"><span aria-hidden="true">◈</span>工作台</a>
-        <a class="nav-item" href="?view=search"><span aria-hidden="true">◎</span>统一搜索</a>
+        <a class="nav-item" href="?view=document"><span aria-hidden="true">▥</span>监管制度文档库</a>
         <details class="wiki-nav-group">
-          <summary class="nav-item"><span aria-hidden="true">▤</span>制度知识</summary>
-          <div class="wiki-nav-children">
-            <a class="nav-item" href="?view=document">监管制度文档库</a>
-            <a class="nav-item" href="?view=term">监管术语与标准</a>
-            <a class="nav-item" href="?view=constraint">业务合规约束库</a>
-            <a class="nav-item" href="?view=framework">能力评估框架</a>
-          </div>
-        </details>
-        <details class="wiki-nav-group">
-          <summary class="nav-item"><span aria-hidden="true">▦</span>监管数据</summary>
+          <summary class="nav-item"><span aria-hidden="true">▦</span>监管报送</summary>
           <div class="wiki-nav-children">
             <a class="nav-item" href="?view=reporting">监管报送体系</a>
             <a class="nav-item" href="?view=report">监管报表库</a>
@@ -53,17 +44,15 @@
           </div>
         </details>
         <details class="wiki-nav-group">
-          <summary class="nav-item"><span aria-hidden="true">◌</span>研究分析</summary>
+          <summary class="nav-item"><span aria-hidden="true">▧</span>知识关联</summary>
           <div class="wiki-nav-children">
+            <a class="nav-item" href="?view=term">监管术语与标准</a>
+            <a class="nav-item" href="?view=constraint">业务合规约束库</a>
+            <a class="nav-item" href="?view=framework">能力评估框架</a>
+            <a class="nav-item" href="?view=graph">共享知识图谱</a>
             <a class="nav-item" href="?view=annual">年报与披露资料</a>
             <a class="nav-item" href="?view=institution">金融机构名单</a>
             <a class="nav-item" href="?view=topic">专题研究</a>
-          </div>
-        </details>
-        <details class="wiki-nav-group">
-          <summary class="nav-item"><span aria-hidden="true">▧</span>知识关联</summary>
-          <div class="wiki-nav-children">
-            <a class="nav-item" href="?view=graph">共享知识图谱</a>
             <a class="nav-item" href="?view=saved">收藏与历史</a>
           </div>
         </details>
@@ -80,6 +69,6 @@
       </header>
     </main>
   </div>
-  <script type="module" src="/reg-knowledge.js?v=26"></script>
+  <script type="module" src="/reg-knowledge.js?v=30"></script>
 </body>
 </html>

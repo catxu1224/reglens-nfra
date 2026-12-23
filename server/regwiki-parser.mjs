@@ -14,7 +14,7 @@ export function parseUpload(file, format, options, signal) {
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', chunk => {
       output += chunk;
-      if (output.length > (options?.structure ? 14 : 2) * 1024 * 1024) child.kill('SIGKILL');
+      if (output.length > (options?.structure || options?.continuous ? 14 : 2) * 1024 * 1024) child.kill('SIGKILL');
     });
     child.stdin.on('error', () => {});
     child.once('error', () => {

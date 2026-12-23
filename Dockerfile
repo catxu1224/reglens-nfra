@@ -21,7 +21,7 @@ COPY seeds/ seeds/
 COPY config/pboc_branches.json config/safe_branches.json config/
 COPY data/china-provinces.json data/china-provinces.json
 COPY assets/reglens-logo.png assets/reglens-cover.jpg assets/regwiki-cover.jpg assets/reginsight-cover.jpg assets/regwiki-icon.svg assets/reginsight-icon.svg assets/
-COPY regwiki-viewer.html regwiki-viewer.js regwiki-viewer.css reporting-directories.mjs model-settings.html model-settings.js index.html reglens.html reglens-ask.js reglens-ask.css regwiki.html regwiki-admin.html regwiki-admin.js reginsight.html reg-series.css reg-knowledge.css reg-knowledge.js app.js ui-upgrade.js trend-upgrade.js home-upgrade.js regulator-tabs.js risk-cloud.js penalty-metrics.js penalty-controls.js report.js report-core.mjs report.css styles.css overrides.css ./
+COPY regwiki-viewer.html regwiki-viewer.js regwiki-viewer.css regwiki-reading.mjs reporting-directories.mjs model-settings.html model-settings.js index.html reglens.html reglens-ask.js reglens-ask.css regwiki.html regwiki-admin.html regwiki-admin.js reginsight.html reg-series.css reg-knowledge.css reg-knowledge.js app.js ui-upgrade.js trend-upgrade.js home-upgrade.js regulator-tabs.js risk-cloud.js penalty-metrics.js penalty-controls.js report.js report-core.mjs report.css styles.css overrides.css ./
 
 EXPOSE 8080
 CMD ["npm", "start"]

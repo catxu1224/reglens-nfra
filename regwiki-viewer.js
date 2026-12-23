@@ -1,3 +1,4 @@
+import { enablePdfReading, pdfArticle } from './regwiki-reading.mjs?v=3';
 const params = new URLSearchParams(location.search);
 const id = params.get('id') || '';
 const host = document.querySelector('#viewer');
@@ -246,33 +247,19 @@ function readingPane(entries, content) {
     ).join('') : '<p>此文件没有可识别的章节标题。</p>'}</nav></details></aside>
     <article class="reading-content">${content}</article></div>`;
 }
-async function pdf() {
-  let sequence = 0;
-  async function load() {
-    const token = ++sequence;
-    markBusy(true);
-    const page = /^#page-\d+$/.test(location.hash) ? Number(location.hash.slice(6)) : 1;
-    try {
-      const data = await json(api + '/preview?' + new URLSearchParams({ page }));
-      if (token !== sequence) return;
-      const headings = data.headings.map(entry => ({ ...entry, href: '#page-' + entry.page }));
-      if (!headings.length) for (let n = 1; n <= data.pageCount; n++) headings.push({ title: `第 ${n} 页`, href: '#page-' + n });
-      const show = host.querySelector('.outline')?.open ?? true;
-      readingPane(headings, `<div class="pdf-pages">${data.page > 1 ? link('#page-' + (data.page - 1), '上一页') : ''}
-        <strong>第 ${data.page} / ${data.pageCount} 页</strong>${data.page < data.pageCount ? link('#page-' + (data.page + 1), '下一页') : ''}</div>
-        <div class="file-text">${escape(data.text || '此页没有可提取的文字，可下载原件查看。')}</div>`);
-      host.querySelector('.outline').open = show;
-      const current = host.querySelector(`.outline a[href="#page-${data.page}"]`);
-      if (current) current.setAttribute('aria-current', 'location');
-    } catch {
-      if (token === sequence) host.innerHTML = '<p role="status">暂时无法读取此页，可下载原件查看。</p>';
-    } finally {
-      if (token === sequence) markBusy(false);
-    }
-  }
-  window.addEventListener('hashchange', load);
-  await load();
+function openPdfAnchor() {
+  if (/^#page-\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
+
+async function pdf() {
+  const data = await json(api + '/preview?continuous=1');
+  const headings = data.headings.map(entry => ({ ...entry, href: '#page-' + entry.page }));
+  readingPane(headings, data.pages.some(p => p.text.trim())
+    ? pdfArticle(data.pages, 'page-', escape) : '<p>此文件没有可提取的文字。</p>');
+  enablePdfReading(host, '.pdf-article');
+  openPdfAnchor();
+}
+
 async function textDocument() {
   const data = await json(api + '/preview');
   const entries = data.blocks.flatMap(({ text, level }, index) =>
@@ -298,16 +285,19 @@ async function catalogDocument() {
     actions.innerHTML += link(downloadRequestUrl('source-' + data.source_id), '获取汇编原件下载权限', true);
   }
   const pages = body?.pages || [];
-  const entries = (body?.sections?.length ? body.sections : pages.map(page => ({ ...page, label: `第 ${page.page} 页` })))
+  const entries = (body?.sections || [])
     .map(section => ({ title: section.label, href: '#page-' + Number(section.page) }));
   const attachments = (body?.attachments || []).filter(file => httpsLink(file.url));
   const content = data.plain_text || body?.text || (!pages.length ? data.description || data.summary : '');
   readingPane(entries, (content ? `<div class="file-text">${escape(content)}</div>` : '')
-    + pages.map(page => `<section id="page-${Number(page.page)}"><h2>PDF 第 ${Number(page.page)} 页</h2>
-      <div class="file-text">${escape(page.text)}</div></section>`).join('')
+    + pdfArticle(pages, 'page-', escape)
     + (attachments.length ? '<h2>官方附件</h2><ul>' + attachments.map(file =>
       `<li>${link(file.url, escape(file.title), true)}</li>`).join('') + '</ul>' : '')
     + (!content && !pages.length && !attachments.length ? '<p>暂无可预览内容，可通过资料详情查看来源。</p>' : ''));
+  if (pages.length) {
+    enablePdfReading(host, '.pdf-article');
+    openPdfAnchor();
+  }
 }
 function downloadRequestUrl(scope) {
   return '/regwiki/viewer?download=' + encodeURIComponent(scope);

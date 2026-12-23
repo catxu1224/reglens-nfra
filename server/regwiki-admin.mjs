@@ -194,7 +194,7 @@ export function createRegWikiRouter(pool, { adminKey = process.env.REGWIKI_ADMIN
       const content = await parseUpload(file.source, format, {
         sheet: integer('sheet', 10000), offset: integer('offset', 1048576),
         column: integer('column', 16383), filterColumn: integer('filterColumn', 16384),
-        page: integer('page', 150), q: text(input.q, 100),
+        continuous: format === 'pdf' && input.continuous === '1', page: integer('page', 150), q: text(input.q, 100),
         facetColumn: integer('facetColumn', 16384), facetQuery: text(input.facetQuery, 100), filters,
       });
       return res.json(content);

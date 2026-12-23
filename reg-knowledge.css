@@ -132,10 +132,12 @@
   margin: 0;
 }
 .knowledge-exact label { display: grid; flex: 1 1 150px; min-width: 0; gap: 4px; font-size: 12px; }
+.knowledge-exact select, .knowledge-exact input { width: 100%; min-width: 0; }
 .knowledge-exact legend { font-size: 12px; color: var(--muted); }
 .knowledge-page-links { display: flex; gap: 14px; align-items: center; margin-block: 14px; font-size: 13px; }
 .knowledge-corpus { margin-top: 18px; }
-.knowledge-source-page { scroll-margin-top: 75px; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+.pdf-article [data-pdf-page] { scroll-margin-top: 85px; }
+.pdf-article { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .qa-form { margin-bottom: 16px; }
 .qa-form [hidden] { display: none; }
@@ -272,7 +274,7 @@
 .knowledge-main > .knowledge-counts { margin: 0 0 18px; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .qa-head, .qa-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .qa-head { justify-content: space-between; margin-bottom: 14px; }
-.qa-head h1 { font-size: 19px; font-weight: 800; margin: 0; letter-spacing: -.02em; }
+.qa-head h2 { font-size: 19px; font-weight: 800; margin: 0; letter-spacing: -.02em; }
 .qa-head a { color: var(--muted); font-size: 12px; text-decoration: none; }
 .qa-head a:hover { color: var(--green); text-decoration: underline; }
 .qa-composer { background: #fff; border: 1px solid #cbdcd2; border-radius: 16px; padding: 14px 15px 11px; box-shadow: 0 3px 10px #163d2905; }
@@ -313,7 +315,7 @@
   .qa-composer { padding: 10px; }
   .qa-form .qa-examples { display: grid; }
   .knowledge-counts .knowledge-panel { padding: 14px; }
-  .qa-head h1 { font-size: 17px; }
+  .qa-head h2 { font-size: 17px; }
 }
 
 #wikiNavToggle { display: none; }
@@ -336,3 +338,6 @@
   content: ''; display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: var(--green); margin-left: 4px;
 }
 .qa-mode #qaAnalysis[hidden] { display: none; }
+.knowledge-main .pdf-layout-toggle { color: var(--green); background: #f3f8f4; font-size: 12px; margin-bottom: 10px; }
+.knowledge-main .pdf-flow { color: var(--ink); line-height: 1.95; font-size: 15px; overflow-wrap: anywhere; width: 100%; }
+.knowledge-main:has(.pdf-article) { max-width: none; }

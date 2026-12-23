@@ -59,6 +59,7 @@ scripts/smoke-report.mjs
 !model-settings.html
 !model-settings.js
 
+!regwiki-reading.mjs
 !reporting-directories.mjs
 
 !regwiki-viewer.html

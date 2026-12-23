@@ -12,7 +12,7 @@ a { color: var(--green); }
 main { padding: clamp(12px,3vw,28px); }
 .sheet, .reading-content, .outline { background:#fff; border:1px solid var(--line); border-radius:10px; }
 .sheet { padding:14px; min-width:0; }
-.sheet-toolbar, .sheet-pages, .sheet-pages > div, .pdf-pages { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.sheet-toolbar, .sheet-pages, .sheet-pages > div { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 input, button, select { font:inherit; border:1px solid #bacdbb; border-radius:5px; color:#203528; background:#fff; padding:6px 9px; max-width:100%; }
 button { cursor:pointer; }
 button:disabled { cursor:default; opacity:.5; }
@@ -34,7 +34,7 @@ button:disabled { cursor:default; opacity:.5; }
 .reading-content { min-width:0; padding:clamp(13px,3vw,34px); }
 .reading-content h2 { font-size:17px; margin-top:22px; }
 .file-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 9px; }
-.pdf-pages { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:12px; }
+.pdf-article { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width:700px) {
   .reading-pane { grid-template-columns:minmax(0,1fr); }
   .outline nav { max-height:24vh; }
@@ -72,3 +72,6 @@ button:disabled { cursor:default; opacity:.5; }
 .column-filter-actions button[type="submit"] { background:var(--green); color:#fff; border-color:var(--green); }
 
 .sheet-grid tr.rule-target > :is(th,td) { background: #d7f5df; color: #124830; }
+.pdf-layout-toggle { color:var(--green); font-size:12px; margin-bottom:12px; background:#f3f8f4; }
+.pdf-article.pdf-flow { font-size:15px; line-height:1.95; width:100%; }
+.reading-pane:has(.pdf-layout-toggle, .pdf-flow) { max-width: none; }

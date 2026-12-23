@@ -78,6 +78,30 @@ try {
   assert.equal(await wiki.locator('.reg-nav a[href="/regwiki"]').innerText(), 'RegWiki');
   assert.equal(await wiki.locator('.knowledge-counts strong').count(), 4);
   assert.equal(await wiki.locator('.wiki-nav a[href="?view=assistant"]').count(), 0);
+  assert.equal(await wiki.locator('#wikiNav a[href="?view=search"]').count(), 0);
+  assert.equal(await wiki.locator('#wikiNav a[href="?view=document"]').count(), 1);
+  assert.deepEqual(await wiki.locator('#wikiNav > a, #wikiNav > details > summary').evaluateAll(items =>
+    items.map(item => item.lastChild.textContent.trim())), ['工作台', '监管制度文档库', '监管报送', '知识关联', '管理后台']);
+  assert.deepEqual(await wiki.locator('#wikiNav > details').last().locator('a').allTextContents(),
+    ['监管术语与标准', '业务合规约束库', '能力评估框架', '共享知识图谱', '年报与披露资料', '金融机构名单', '专题研究', '收藏与历史']);
+  assert.equal(await wiki.locator('#wikiNav > a:nth-child(2)').getAttribute('href'), '?view=document');
+  assert.equal(await wiki.locator('h1').innerText(), '银行业监管知识百科');
+  const total = await wiki.locator('.knowledge-counts strong').first().innerText();
+  assert.equal(await wiki.locator('.topbar .subtitle').innerText(), `共 ${total} 条知识资料`);
+  assert.equal(await wiki.locator('.knowledge-exact label').count(), 5);
+  await wiki.locator('.knowledge-search input[type=search]').fill('商业银行资本管理办法');
+  await wiki.locator('.knowledge-exact select[name=regulator]').selectOption('nfra');
+  await wiki.locator('.knowledge-search button').click();
+  await wiki.waitForURL(/view=document/);
+  await wiki.locator('.knowledge-items h3 a').first().waitFor();
+  assert.match(await wiki.locator('.knowledge-items h3').first().innerText(), /商业银行资本管理办法/);
+  await wiki.locator('#wikiNav > a[href="?view=document"][aria-current=page]').waitFor();
+  await wiki.goto(base + '/regwiki?view=search&q=资本&regulator=nfra');
+  await wiki.locator('.knowledge-search').waitFor();
+  assert.equal(new URL(wiki.url()).searchParams.get('view'), 'document');
+  assert.equal(await wiki.locator('.knowledge-search input[type=search]').inputValue(), '资本');
+  assert.equal(await wiki.locator('select[name=regulator]').inputValue(), 'nfra');
+  await wiki.goto(base + '/regwiki');
   const field = wiki.getByLabel('你的问题');
   await field.fill('测试换行');
   await field.press('Control+Enter');
@@ -101,6 +125,32 @@ try {
   await wiki.locator('.qa-ref').first().click();
   assert.equal(new URL(wiki.url()).hash, '#qa-evidence-S1');
   assert.equal(await wiki.locator('#qa-evidence-S1 details').getAttribute('open'), '');
+
+  const reader = await context.newPage();
+  for (const [path, selector] of [
+    ['/regwiki?view=document&id=safe-9', '.pdf-flow:has(#source-page-60)'],
+    ['/regwiki/viewer?id=safe-9', '.pdf-flow:has(#page-60)'],
+  ]) {
+    await reader.goto(base + path);
+    const paragraph = reader.locator(selector);
+    assert.match(await paragraph.textContent(), /监督检查；银行应当配合/);
+    assert.doesNotMatch(await paragraph.textContent(), /PDF 第|\n6[0-4]\n/);
+    await reader.getByText('查看原始换行', {exact:true}).click();
+    await reader.getByText('恢复网页排版', {exact:true}).click();
+    let previous = 0;
+    for (const width of [390, 1440, 1920]) {
+      await reader.setViewportSize({ width, height: 900 });
+      const sizes = await paragraph.evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return [el.clientWidth, Math.max(...Array.from(range.getClientRects(), r => r.width)), document.documentElement.scrollWidth];
+      });
+      assert.ok(sizes[0] > previous && sizes[1] > sizes[0] * .93);
+      assert.equal(sizes[2], width);
+      previous = sizes[0];
+    }
+  }
+  await reader.close();
 
   const insight = await context.newPage();
   await insight.goto(base + '/reginsight?id=safe-202606-31');
