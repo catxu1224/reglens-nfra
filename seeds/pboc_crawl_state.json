@@ -6190,6 +6190,146 @@
       "branch": "广西壮族自治区分行",
       "date": "2026-12-22",
       "rows": 1
+    },
+    "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483067/5726573/index.html": {
+      "branch": "内蒙古自治区分行",
+      "date": "2025-05-27",
+      "rows": 5
+    },
+    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026112018591968682/index.html": {
+      "branch": "广西壮族自治区分行",
+      "date": "2026-11-20",
+      "rows": 1
+    },
+    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026043017053553448/index.html": {
+      "branch": "广西壮族自治区分行",
+      "date": "2026-04-22",
+      "rows": 1
+    },
+    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026040318031827924/index.html": {
+      "branch": "广西壮族自治区分行",
+      "date": "2026-04-01",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513673/2026111715313826366/index.html": {
+      "branch": "青海省分行",
+      "date": "2026-11-17",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026110615041944969/index.html": {
+      "branch": "青海省分行",
+      "date": "2026-11-06",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2026092315411046527/index.html": {
+      "branch": "青海省分行",
+      "date": "2026-09-23",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026012710060527246/index.html": {
+      "branch": "青海省分行",
+      "date": "2026-01-27",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513670/2026011617243213713/index.html": {
+      "branch": "青海省分行",
+      "date": "2026-01-16",
+      "rows": 1
+    },
+    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5784683/index.html": {
+      "branch": "四川省分行",
+      "date": "2025-07-18",
+      "rows": 6
+    },
+    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5638655/index.html": {
+      "branch": "四川省分行",
+      "date": "2025-03-26",
+      "rows": 2
+    },
+    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5597601/index.html": {
+      "branch": "四川省分行",
+      "date": "2025-02-21",
+      "rows": 7
+    },
+    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5428070/index.html": {
+      "branch": "四川省分行",
+      "date": "2024-08-09",
+      "rows": 4
+    },
+    "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483049/2025080511165286113/index.html": {
+      "branch": "内蒙古自治区分行",
+      "date": "2024-07-09",
+      "rows": 3
+    },
+    "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483043/2025080511161078050/index.html": {
+      "branch": "内蒙古自治区分行",
+      "date": "2024-01-09",
+      "rows": 2
+    },
+    "https://haerbin.pbc.gov.cn/haerbin/112693/112776/112783/5500255/2025121514324125799/index.html": {
+      "branch": "黑龙江省分行",
+      "date": "2025-12-15",
+      "rows": 1
+    },
+    "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508097/5853987/index.html": {
+      "branch": "福建省分行",
+      "date": "2025-09-26",
+      "rows": 1
+    },
+    "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501338/5767752/index.html": {
+      "branch": "江西省分行",
+      "date": "2025-07-02",
+      "rows": 8
+    },
+    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512968/2026031617523020574/index.html": {
+      "branch": "广西壮族自治区分行",
+      "date": "2026-03-12",
+      "rows": 1
+    },
+    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/5890978/index.html": {
+      "branch": "广西壮族自治区分行",
+      "date": "2025-10-30",
+      "rows": 2
+    },
+    "https://lanzhou.pbc.gov.cn/lanzhou/117067/117091/117098/5518465/2026010414444990718/index.html": {
+      "branch": "甘肃省分行",
+      "date": "2026-01-04",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513667/2026010810231152943/index.html": {
+      "branch": "青海省分行",
+      "date": "2026-01-08",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025121817461042482/index.html": {
+      "branch": "青海省分行",
+      "date": "2025-12-05",
+      "rows": 1
+    },
+    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025092315334730359/index.html": {
+      "branch": "青海省分行",
+      "date": "2025-01-03",
+      "rows": 1
+    },
+    "https://kunming.pbc.gov.cn/kunming/133736/133760/133767/5505444/2026051416473738654/index.html": {
+      "branch": "云南省分行",
+      "date": "2026-05-14",
+      "rows": 2
+    },
+    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/5495303/2026032514563592275/index.html": {
+      "branch": "广东省分行",
+      "date": "2026-03-25",
+      "rows": 1
+    },
+    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026121418221386117/index.html": {
+      "branch": "广西壮族自治区分行",
+      "date": "2026-12-14",
+      "rows": 1
+    },
+    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/5495303/2026121711194946262/index.html": {
+      "branch": "广东省分行",
+      "date": "2026-12-17",
+      "rows": 1
     }
   },
   "listed": {
@@ -6313,467 +6453,7 @@
     "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/df5c1c03-2.html": "2026-12-17",
     "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/16331-5.html": "2026-12-23"
   },
-  "failures": {
-    "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483067/5726573/index.html": {
-      "task": {
-        "url": "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483067/5726573/index.html",
-        "day": "2025-05-27",
-        "title": "中国人民银行乌海市分行行政处罚决定信息公示表（乌海银罚决字〔2025〕6-10号）",
-        "kind": "notice",
-        "branch": "内蒙古自治区分行",
-        "home": "https://huhehaote.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483067/5726573/2025060317422335124.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://changsha.pbc.gov.cn/changsha/130011/130029/130036/5492109/2026112018494381325/index.html": {
-      "task": {
-        "url": "https://changsha.pbc.gov.cn/changsha/130011/130029/130036/5492109/2026112018494381325/index.html",
-        "day": "2026-11-12",
-        "title": "中国人民银行湖南省分行银行账户业务许可决定信息公示表（2026年11月12日—2026年11月16日）",
-        "kind": "notice",
-        "branch": "湖南省分行",
-        "home": "https://changsha.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://changsha.pbc.gov.cn/changsha/130011/130029/130036/5492109/2026112018494381325/2026112018491975782.xls'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026112018591968682/index.html": {
-      "task": {
-        "url": "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026112018591968682/index.html",
-        "day": "2026-11-20",
-        "title": "中国人民银行来宾市分行行政处罚决定信息公示表（来宾银罚决字〔2026〕2号）",
-        "kind": "notice",
-        "branch": "广西壮族自治区分行",
-        "home": "https://nanning.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026112018591968682/2026112018591166378.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026043017053553448/index.html": {
-      "task": {
-        "url": "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026043017053553448/index.html",
-        "day": "2026-04-22",
-        "title": "中国人民银行来宾市分行行政处罚决定信息公示表（2026.4.22）",
-        "kind": "notice",
-        "branch": "广西壮族自治区分行",
-        "home": "https://nanning.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/2026043017053553448/2026043017052399471.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026040318031827924/index.html": {
-      "task": {
-        "url": "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026040318031827924/index.html",
-        "day": "2026-04-01",
-        "title": "中国人民银行贵港市分行行政处罚决定信息公示表（2026.4.1）",
-        "kind": "notice",
-        "branch": "广西壮族自治区分行",
-        "home": "https://nanning.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026040318031827924/2026040318030997970.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513673/2026111715313826366/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513673/2026111715313826366/index.html",
-        "day": "2026-11-17",
-        "title": "中国人民银行果洛藏族自治州分行行政处罚决定信息公示表（果人银罚决字〔2026〕1号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513673/2026111715313826366/2026111715311862818.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026110615041944969/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026110615041944969/index.html",
-        "day": "2026-11-06",
-        "title": "中国人民银行海南州分行行政处罚决定信息公示表（南人银罚决字〔2026〕2号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026110615041944969/2026110616323267929.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2026092315411046527/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2026092315411046527/index.html",
-        "day": "2026-09-23",
-        "title": "中国人民银行海西州分行行政处罚决定信息公示表（海西银罚决字〔2026〕2号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2026092315411046527/2026092315404892116.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026012710060527246/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026012710060527246/index.html",
-        "day": "2026-01-27",
-        "title": "中国人民银行海南州分行行政处罚决定信息公示表（南人银罚决字〔2026〕1号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513664/2026012710060527246/2026012710055212227.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513670/2026011617243213713/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513670/2026011617243213713/index.html",
-        "day": "2026-01-16",
-        "title": "中国人民银行玉树州分行行政处罚决定信息公示表（玉树银罚决字〔2026〕1号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513670/2026011617243213713/2026011617235349354.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5784683/index.html": {
-      "task": {
-        "url": "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5784683/index.html",
-        "day": "2025-07-18",
-        "title": "中国人民银行四川省分行行政处罚决定信息公示表（川银罚字〔2025年〕14号-19号）（荣县农商行、三台农商行）",
-        "kind": "notice",
-        "branch": "四川省分行",
-        "home": "https://chengdu.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5784683/2025071815272462190.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5638655/index.html": {
-      "task": {
-        "url": "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5638655/index.html",
-        "day": "2025-03-26",
-        "title": "中国人民银行四川省分行行政处罚决定信息公示表（川银罚字﹝2025﹞11-12号）（现代金控成都）",
-        "kind": "notice",
-        "branch": "四川省分行",
-        "home": "https://chengdu.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5638655/2025041011181020162.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5597601/index.html": {
-      "task": {
-        "url": "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5597601/index.html",
-        "day": "2025-02-21",
-        "title": "中国人民银行四川省分行行政处罚决定信息公示表（川银罚字﹝2025﹞1-7号）(天府银行成都分行)",
-        "kind": "notice",
-        "branch": "四川省分行",
-        "home": "https://chengdu.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5597601/2025041011202817989.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5428070/index.html": {
-      "task": {
-        "url": "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5428070/index.html",
-        "day": "2024-08-09",
-        "title": "中国人民银行四川省分行行政处罚决定信息公示表（太平青羊、拉卡拉）",
-        "kind": "notice",
-        "branch": "四川省分行",
-        "home": "https://chengdu.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/5498158/5428070/2025042417051141471.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483049/2025080511165286113/index.html": {
-      "task": {
-        "url": "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483049/2025080511165286113/index.html",
-        "day": "2024-07-09",
-        "title": "中国人民银行通辽市分行行政处罚决定信息公示（通银罚决字〔2024〕1-3号）",
-        "kind": "notice",
-        "branch": "内蒙古自治区分行",
-        "home": "https://huhehaote.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483049/2025080511165286113/2024070917592372660.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483043/2025080511161078050/index.html": {
-      "task": {
-        "url": "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483043/2025080511161078050/index.html",
-        "day": "2024-01-09",
-        "title": "中国人民银行呼伦贝尔市分行行政处罚信息公示（呼银罚决字〔2024 〕第1-2号）",
-        "kind": "notice",
-        "branch": "内蒙古自治区分行",
-        "home": "https://huhehaote.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/5483043/2025080511161078050/2024010919001988400.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://haerbin.pbc.gov.cn/haerbin/112693/112776/112783/5500255/2025121514324125799/index.html": {
-      "task": {
-        "url": "https://haerbin.pbc.gov.cn/haerbin/112693/112776/112783/5500255/2025121514324125799/index.html",
-        "day": "2025-12-15",
-        "title": "中国人民银行大庆市分行行政处罚决定信息公示表（庆银罚决字〔2025〕1号）",
-        "kind": "notice",
-        "branch": "黑龙江省分行",
-        "home": "https://haerbin.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://haerbin.pbc.gov.cn/haerbin/112693/112776/112783/5500255/2025121514324125799/2026052109441592491.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508097/5853987/index.html": {
-      "task": {
-        "url": "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508097/5853987/index.html",
-        "day": "2025-09-26",
-        "title": "中国人民银行南平市分行行政处罚决定信息公示表（南银罚决字〔2025〕6号）",
-        "kind": "notice",
-        "branch": "福建省分行",
-        "home": "https://fuzhou.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/5508097/5853987/2025092615505152602.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501338/5767752/index.html": {
-      "task": {
-        "url": "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/5501338/5767752/index.html",
-        "day": "2025-07-02",
-        "title": "中国人民银行吉安市分行行政处罚信息公示表（吉银罚决字〔2025〕1-8号）",
-        "kind": "notice",
-        "branch": "江西省分行",
-        "home": "https://nanchang.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Duplicate penalty identity",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512968/2026031617523020574/index.html": {
-      "task": {
-        "url": "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512968/2026031617523020574/index.html",
-        "day": "2026-03-12",
-        "title": "中国人民银行梧州市分行行政处罚决定信息公示表（2026.03.12）",
-        "kind": "notice",
-        "branch": "广西壮族自治区分行",
-        "home": "https://nanning.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512968/2026031617523020574/2026031617521861767.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/5890978/index.html": {
-      "task": {
-        "url": "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/5890978/index.html",
-        "day": "2025-10-30",
-        "title": "中国人民银行来宾市分行行政处罚决定信息公示表（2025.10.30）",
-        "kind": "notice",
-        "branch": "广西壮族自治区分行",
-        "home": "https://nanning.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512995/5890978/2025110511391928245.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://lanzhou.pbc.gov.cn/lanzhou/117067/117091/117098/5518465/2026010414444990718/index.html": {
-      "task": {
-        "url": "https://lanzhou.pbc.gov.cn/lanzhou/117067/117091/117098/5518465/2026010414444990718/index.html",
-        "day": "2026-01-04",
-        "title": "中国人民银行陇南市分行行政处罚决定信息公示表（陇银罚决字〔2025〕4号）",
-        "kind": "notice",
-        "branch": "甘肃省分行",
-        "home": "https://lanzhou.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Unparsed attachment ['https://lanzhou.pbc.gov.cn/lanzhou/117067/117091/117098/5518465/2026010414444990718/2026010414443583799.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513667/2026010810231152943/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513667/2026010810231152943/index.html",
-        "day": "2026-01-08",
-        "title": "中国人民银行海北州分行行政处罚决定信息公示表（北人银罚决字〔2026〕1号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513667/2026010810231152943/2026010810222658128.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025121817461042482/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025121817461042482/index.html",
-        "day": "2025-12-05",
-        "title": "中国人民银行海西州分行行政处罚决定信息公示表（海西银罚决字〔2025〕1号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025121817461042482/2026050910473770868.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025092315334730359/index.html": {
-      "task": {
-        "url": "https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025092315334730359/index.html",
-        "day": "2025-01-03",
-        "title": "中国人民银行海西州分行行政处罚决定信息公示表（海西银罚决字〔2024〕3号）",
-        "kind": "notice",
-        "branch": "青海省分行",
-        "home": "https://xining.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://xining.pbc.gov.cn/xining/118239/118263/118270/5513661/2025092315334730359/2025040118203068646.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://kunming.pbc.gov.cn/kunming/133736/133760/133767/5505444/2026051416473738654/index.html": {
-      "task": {
-        "url": "https://kunming.pbc.gov.cn/kunming/133736/133760/133767/5505444/2026051416473738654/index.html",
-        "day": "2026-05-14",
-        "title": "中国人民银行临沧市分行行政处罚决定信息公示表（临银罚决字〔2026〕1-2号）",
-        "kind": "notice",
-        "branch": "云南省分行",
-        "home": "https://kunming.pbc.gov.cn/",
-        "refresh": false,
-        "cache_date": "2026-12-22",
-        "force_fresh": true
-      },
-      "error": "Duplicate penalty identity",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/5495303/2026032514563592275/index.html": {
-      "task": {
-        "url": "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/5495303/2026032514563592275/index.html",
-        "day": "2026-03-25",
-        "title": "中国人民银行韶关市分行行政处罚决定信息公示表（韶银罚决字〔2026〕1号）",
-        "kind": "notice",
-        "branch": "广东省分行",
-        "home": "https://guangzhou.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "No readable penalty table; scanned image/PDF may need OCR",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026121418221386117/index.html": {
-      "task": {
-        "url": "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026121418221386117/index.html",
-        "day": "2026-12-14",
-        "title": "中国人民银行贵港市分行行政处罚决定信息公示表（贵银罚决字〔2026〕2号）",
-        "kind": "notice",
-        "branch": "广西壮族自治区分行",
-        "home": "https://nanning.pbc.gov.cn/",
-        "refresh": false
-      },
-      "error": "Unparsed attachment ['https://nanning.pbc.gov.cn/nanning/133346/133364/133371/5512980/2026121418221386117/2026121418213656007.pdf'][]",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    },
-    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/5495303/2026121711194946262/index.html": {
-      "task": {
-        "url": "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/5495303/2026121711194946262/index.html",
-        "day": "2026-12-17",
-        "title": "中国人民银行韶关市分行行政处罚决定信息公示表（韶银罚决字〔2026〕2号）",
-        "kind": "notice",
-        "branch": "广东省分行",
-        "home": "https://guangzhou.pbc.gov.cn/",
-        "refresh": true
-      },
-      "error": "No readable penalty table; scanned image/PDF may need OCR",
-      "last_attempt": "2026-12-23",
-      "parser_version": "2026-12-05.1",
-      "last_fresh_attempt": "2026-12-23"
-    }
-  },
+  "failures": {},
   "discovery_seen": {
     "https://tianjin.pbc.gov.cn/": true,
     "https://shijiazhuang.pbc.gov.cn/": true,
@@ -6900,10 +6580,10 @@
       "directories": [
         "https://huhehaote.pbc.gov.cn/huhehaote/129797/129815/129822/index.html"
       ],
-      "parsedNotices": 33,
+      "parsedNotices": 36,
       "pendingTasks": 0,
-      "failedTasks": 3,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "辽宁省分行": {
       "directoryStatus": "verified",
@@ -6930,10 +6610,10 @@
       "directories": [
         "https://haerbin.pbc.gov.cn/haerbin/112693/112776/112783/index.html"
       ],
-      "parsedNotices": 36,
+      "parsedNotices": 37,
       "pendingTasks": 0,
-      "failedTasks": 1,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "江苏省分行": {
       "directoryStatus": "verified",
@@ -6970,20 +6650,20 @@
       "directories": [
         "https://fuzhou.pbc.gov.cn/fuzhou/126805/126823/126830/index.html"
       ],
-      "parsedNotices": 42,
+      "parsedNotices": 43,
       "pendingTasks": 0,
-      "failedTasks": 1,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "江西省分行": {
       "directoryStatus": "verified",
       "directories": [
         "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/index.html"
       ],
-      "parsedNotices": 46,
+      "parsedNotices": 47,
       "pendingTasks": 0,
-      "failedTasks": 1,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "山东省分行": {
       "directoryStatus": "verified",
@@ -7022,28 +6702,28 @@
       ],
       "parsedNotices": 41,
       "pendingTasks": 0,
-      "failedTasks": 1,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "广东省分行": {
       "directoryStatus": "verified",
       "directories": [
         "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/index.html"
       ],
-      "parsedNotices": 50,
+      "parsedNotices": 52,
       "pendingTasks": 0,
-      "failedTasks": 2,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "广西壮族自治区分行": {
       "directoryStatus": "verified",
       "directories": [
         "https://nanning.pbc.gov.cn/nanning/133346/133364/133371/index.html"
       ],
-      "parsedNotices": 42,
+      "parsedNotices": 48,
       "pendingTasks": 0,
-      "failedTasks": 6,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "海南省分行": {
       "directoryStatus": "verified",
@@ -7070,10 +6750,10 @@
       "directories": [
         "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/index.html"
       ],
-      "parsedNotices": 37,
+      "parsedNotices": 41,
       "pendingTasks": 0,
-      "failedTasks": 4,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "贵州省分行": {
       "directoryStatus": "verified",
@@ -7090,10 +6770,10 @@
       "directories": [
         "https://kunming.pbc.gov.cn/kunming/133736/133760/133767/index.html"
       ],
-      "parsedNotices": 44,
+      "parsedNotices": 45,
       "pendingTasks": 0,
-      "failedTasks": 1,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "西藏自治区分行": {
       "directoryStatus": "verified",
@@ -7120,20 +6800,20 @@
       "directories": [
         "https://lanzhou.pbc.gov.cn/lanzhou/117067/117091/117098/index.html"
       ],
-      "parsedNotices": 40,
+      "parsedNotices": 41,
       "pendingTasks": 0,
-      "failedTasks": 1,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "青海省分行": {
       "directoryStatus": "verified",
       "directories": [
         "https://xining.pbc.gov.cn/xining/118239/118263/118270/index.html"
       ],
-      "parsedNotices": 20,
+      "parsedNotices": 28,
       "pendingTasks": 0,
-      "failedTasks": 8,
-      "historyComplete": false
+      "failedTasks": 0,
+      "historyComplete": true
     },
     "宁夏回族自治区分行": {
       "directoryStatus": "verified",
@@ -7206,7 +6886,7 @@
       "historyComplete": true
     }
   },
-  "updated_at": "2026-12-23T17:53:17+08:00",
+  "updated_at": "2026-12-24T13:45:27+08:00",
   "pause_reason": null,
   "requestClock": 1798019595.333239,
   "pageFingerprints": {
@@ -8919,5 +8599,11 @@
       "day": "2026-12-23"
     }
   },
-  "completedTasks": 4979
+  "completedTasks": 5007,
+  "excluded": {
+    "https://changsha.pbc.gov.cn/changsha/130011/130029/130036/5492109/2026112018494381325/index.html": {
+      "reason": "银行账户业务许可",
+      "title": "中国人民银行湖南省分行银行账户业务许可决定信息公示表（2026年11月12日—2026年11月16日）"
+    }
+  }
 }
