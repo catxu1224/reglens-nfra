@@ -211,6 +211,30 @@ def save_seed(path: Path, rows: list[dict[str, str]]) -> None:
     os.replace(temp, path)
 
 
+PARSER_VERSION = '2026-12-24.1'
+
+
+def exclusion_reason(title):
+    if '行政处罚事先告知书送达公告' in title and '决定书' not in title:
+        return '处罚事先告知，尚非处罚决定'
+    if title.endswith('终止营业的批复') and '罚' not in title:
+        return '终止营业批复'
+    return None
+
+
+def source_slots(rows):
+    """Preserve legacy IDs unless explicit and positional serials collide."""
+    slots = [str(r.get('source_row_no') or i+1) for i,r in enumerate(rows)]
+    counts = Counter(slots)
+    explicit = Counter(str(r['source_row_no']) for r in rows if r.get('source_row_no'))
+    for slot,row in zip(slots,rows):
+        if counts[slot]>1 and (not row.get('source_row_no') or explicit[slot]>1):
+            identity = row.get('decision_no') or '|'.join(row.get(k) or '' for k in
+                        ('party_name','violation_text','penalty_text'))
+            slot += ':' + hashlib.sha256(re.sub(r'\s+', '', identity).encode()).hexdigest()
+        yield slot
+
+
 def main() -> None:
     from crawl_seed import replace_notice
     import time
@@ -242,10 +266,20 @@ def main() -> None:
     for notice_id,task in list(state['pending'].items()):
         if attempted>=args.max_notices or time.monotonic()-start>=args.max_minutes*60:break
         # A changed parser retries old cached bodies before requesting the site again.
-        if state['failures'].get(notice_id,{}).get('last_attempt')==today.isoformat() and state['failures'][notice_id].get('parser_version')=='2026-12-05.1':continue
+        if state['failures'].get(notice_id,{}).get('last_attempt')==today.isoformat() and state['failures'][notice_id].get('parser_version')==PARSER_VERSION:continue
         attempted+=1
         try:
-            refresh=args.refresh_existing or state['failures'].get(notice_id,{}).get('parser_version')=='2026-12-05.1'
+            title=task['entry'][1].get('docSubtitle') or ''
+            reason=exclusion_reason(title)
+            if reason:
+                state.setdefault('excluded',{})[notice_id]={'title':title,'reason':reason}
+                state['pending'].pop(notice_id)
+                state['failures'].pop(notice_id,None)
+                checkpoint()
+                print('Excluded '+notice_id+': '+reason,flush=True)
+                continue
+            state.get('excluded',{}).pop(notice_id,None)
+            refresh=args.refresh_existing or state['failures'].get(notice_id,{}).get('parser_version')==PARSER_VERSION
             source_rows,issue=nfra_site.parse(notice_id,task['entry'],refresh)
             if issue or not source_rows:raise ValueError(json.dumps(issue or {'error':'No penalty rows'},ensure_ascii=False))
             group=[raw_for(row) for row in source_rows];known_units=[]
@@ -254,9 +288,9 @@ def main() -> None:
                     built=build_row(raw,group,i)
                     if built['被处罚单位（公司）']!='未识别':known_units.append((built['被处罚单位（公司）'],built['被处罚单位（分行）']))
             replacement=[];mirrors=[]
-            for index,source in enumerate(source_rows):
+            for index,(source,slot) in enumerate(zip(source_rows,source_slots(source_rows))):
                 for component,row in classify(source,group,index,known_units):
-                    key=hashlib.sha256(f"NFRA:{notice_id}:{source.get('source_row_no') or index+1}:{component}".encode()).hexdigest()
+                    key=hashlib.sha256(f"NFRA:{notice_id}:{slot}:{component}".encode()).hexdigest()
                     if key in baseline_keys:raise ValueError('Source key collides with baseline')
                     if source.get('notice_format')=='service_notice':
                         mirror=next((old for old in [*baseline,*existing] if old['处罚书url']!=source['notice_url'] and re.sub(r'\s+','',old['文号'])==re.sub(r'\s+','',row['文号']) and old['处罚对象']==row['处罚对象'] and re.split(r'[（(]',old['被处罚个人'],maxsplit=1)[0]==row['被处罚个人']),None)
@@ -269,7 +303,7 @@ def main() -> None:
             state['completed'][notice_id]={'published_date':task['entry'][1]['publishDate'][:10],'rows':len(replacement),'mirrors':mirrors}
             completed+=1;checkpoint();print(json.dumps({'doc_id':notice_id,'rows':len(replacement),'seedRows':len(existing)},ensure_ascii=False),flush=True)
         except Exception as error:
-            state['failures'][notice_id]={'error':str(error),'last_attempt':today.isoformat(),'parser_version':'2026-12-05.1'};checkpoint()
+            state['failures'][notice_id]={'error':str(error),'last_attempt':today.isoformat(),'parser_version':PARSER_VERSION};checkpoint()
             print('Unresolved '+notice_id+': '+str(error),flush=True)
             if getattr(getattr(error,'response',None),'status_code',None) in (403,429) or '403 Client Error' in str(error) or '429 Client Error' in str(error):
                 state['pause_reason']='blocked';checkpoint();break

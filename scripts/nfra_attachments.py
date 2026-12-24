@@ -33,6 +33,7 @@ def tables(content, suffix):
         for table in Document(BytesIO(content)).tables:
             yield [[cell.text for cell in row.cells] for row in table.rows]
         return
+    if suffix == '.et':suffix = '.xls'  # WPS legacy BIFF workbook
     if suffix in ('.xlsx', '.xls'):
         if suffix == '.xlsx':
             from openpyxl import load_workbook

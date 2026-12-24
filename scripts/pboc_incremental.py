@@ -42,7 +42,16 @@ def extract(matrices):
     for row in result:
         key=json.dumps(row,ensure_ascii=False,sort_keys=True)
         if key not in seen:unique.append(row);seen.add(key)
-    return unique
+    # A single decision/fine may span several numbered violation rows.
+    merged = {}
+    for i,row in enumerate(unique):
+        key = tuple(sorted((k,v) for k,v in row.items() if k!='violation_text')) if row.get('decision_no') else i
+        if key not in merged:
+            merged[key] = row.copy()
+        elif row.get('violation_text'):
+            prior = merged[key].get('violation_text','').rstrip('；;')
+            merged[key]['violation_text'] = (prior+'；' if prior else '') + row['violation_text']
+    return list(merged.values())
 
 from pboc_http import Client
 

@@ -66,7 +66,15 @@ def remove_mirrors(rows,existing,url):
         else:output.append(row)
     return output
 
-PARSER_VERSION='2026-12-05.1'
+PARSER_VERSION='2026-12-24.1'
+
+def defer_scan_retry(value, today):
+    """Retry a known OCR rejection weekly, but immediately on a parser upgrade."""
+    last = value.get('last_attempt')
+    return bool(last and value.get('parser_version')==PARSER_VERSION
+                and 'OCR:' in value.get('error','')
+                and (datetime.fromisoformat(today)-datetime.fromisoformat(last)).days < 7)
+
 
 def cached_file(url,suffix,task):
     dates=[]
@@ -87,14 +95,19 @@ def parse_notice(client,task,old):
         groups={}
         for a in content.select('a[href]'):
             link=canonical(urljoin(url,a['href']));suffix=Path(urlparse(link).path).suffix.lower()
-            if suffix in ('.doc','.docx','.wps','.rtf','.pdf','.xls','.xlsx'):groups.setdefault(Path(urlparse(link).path).stem,[]).append(link)
+            if suffix in ('.doc','.docx','.wps','.rtf','.pdf','.xls','.xlsx','.et'):groups.setdefault(Path(urlparse(link).path).stem,[]).append(link)
         for variants in groups.values():
             extracted=[];errors=[]
-            for link in sorted(set(variants),key=lambda u:{'.docx':0,'.doc':1,'.wps':2,'.rtf':3,'.xlsx':4,'.xls':5,'.pdf':6}[Path(urlparse(u).path).suffix.lower()]):
+            for link in sorted(set(variants),key=lambda u:{'.docx':0,'.doc':1,'.wps':2,'.rtf':3,'.xlsx':4,'.xls':5,'.et':6,'.pdf':7}[Path(urlparse(u).path).suffix.lower()]):
                 try:
                     suffix=Path(urlparse(link).path).suffix.lower();file=cached_file(link,suffix,task)
                     if not file.exists():file.write_bytes(client.get(link))
-                    extracted=extract(tables(file.read_bytes(),suffix))
+                    content_bytes=file.read_bytes()
+                    extracted=extract(tables(content_bytes,suffix))
+                    if not extracted and content_bytes.startswith(b'%PDF'):
+                        from penalty_ocr import read_scan
+                        extracted=read_scan(content_bytes,extract)
+                    if not extracted:errors.append(suffix+': no matching penalty columns')
                     if extracted:break
                 except BudgetReached:raise
                 except Exception as error:
@@ -156,10 +169,12 @@ def main():
         if args.retry_failed:
             failures=sorted(state['failures'].values(),key=lambda value:value['task'].get('day',''),reverse=True)
             for value in reversed(failures) if args.failures_first else failures:
+                if defer_scan_retry(value,today) and (args.cached_retries or value.get('last_fresh_attempt')==value.get('last_attempt')):
+                    continue
                 fresh=args.refresh_failed and value.get('last_fresh_attempt','')<today
                 if value.get('last_attempt','')<today or value.get('parser_version')!=PARSER_VERSION or fresh:
                     task=dict(value['task'])
-                    if args.cached_retries:task.update(refresh=False,cache_date=value.get('last_attempt'))
+                    if args.cached_retries:task.update(refresh=False,force_fresh=False,cache_date=value.get('last_attempt'))
                     elif fresh:task.update(refresh=True,force_fresh=True)
                     enqueue(task,front=args.failures_first)
         client=Client(60,0 if args.cache_only else args.max_requests,args.max_minutes*60);CACHE.mkdir(parents=True,exist_ok=True);seed=load_seed(SEED);audits=json.loads(AUDIT.read_text());by_key={r['source_key']:r for r in seed};deferred=[]
@@ -203,13 +218,20 @@ def main():
                     for entry in rows:
                         if START<=entry['day']<=today:
                             refresh=entry['day']>=(datetime.fromisoformat(today)-timedelta(days=args.refresh_days)).date().isoformat()
+                            if defer_scan_retry(state['failures'].get(entry['url'],{}),today):
+                                continue
                             if entry['url'] not in state['done'] or refresh:
-                                enqueue(dict(entry,kind='notice',branch=task['branch'],home=task['home'],refresh=refresh));new=True
+                                priority=refresh and not args.cache_only and entry['url'] not in state['done']
+                                enqueue(dict(entry,kind='notice',branch=task['branch'],home=task['home'],refresh=refresh),front=priority)
+                                new=True
                     state['listed'][url]=today
                     if next_url and state['listed'].get(next_url)!=today and max(r['day'] for r in rows)>=START and (not task.get('daily') or new):enqueue(dict(task,url=next_url))
                     for branch in registry['branches']:
                         if branch['home']==task['home']:branch['status']='verified'
+                elif '银行账户业务许可决定信息公示表' in task.get('title','') and '处罚' not in task['title']:
+                    state.setdefault('excluded',{})[url]={'title':task['title'],'reason':'银行账户业务许可'}
                 else:
+                    state.get('excluded',{}).pop(url,None)
                     rows,raw=parse_notice(client,task,by_key)
                     rows=remove_mirrors(rows,seed,url)
                     seed=[r for r in seed if r['处罚书url']!=url]+rows;seed.sort(key=lambda r:(r['发布时间'],r['source_key']),reverse=True)

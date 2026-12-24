@@ -1,5 +1,5 @@
 """Export only unresolved cached PBOC sources for offline parser investigation."""
-import hashlib,json,shutil
+import hashlib,json,os,shutil
 from pathlib import Path
 from urllib.parse import urljoin,urlparse
 from bs4 import BeautifulSoup
@@ -20,9 +20,16 @@ def main():
             content=soup.select_one('#zoom') or soup.select_one('.TRS_Editor') or soup
             for a in content.select('a[href]'):
                 link=urljoin(url,a['href']);suffix=Path(urlparse(link).path).suffix.lower()
-                if suffix in ('.pdf','.doc','.docx','.xls','.xlsx','.wps','.rtf'):
+                if suffix in ('.pdf','.doc','.docx','.xls','.xlsx','.et','.wps','.rtf'):
                     entry['attachments'].append({'url':link,'file':copy(link,suffix,task)})
         manifest.append(entry)
     (target/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        scans=sum('OCR:' in entry['error'] for entry in manifest)
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as summary:
+            print('### 人民银行分支机构采集',file=summary)
+            print(f"待处理 {len(manifest)} 项，其中扫描件待复核 {scans} 项，队列剩余 {len(state['queue'])} 项。",file=summary)
+            if manifest:
+                print('详见本次运行附件中的 recovery-samples/manifest.json 和对应缓存原件。',file=summary)
     print('Exported',len(manifest),'unresolved cached sources; no website requests')
 if __name__=='__main__':main()
