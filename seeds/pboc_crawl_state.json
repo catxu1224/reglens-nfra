@@ -1,54 +1,5 @@
 {
-  "queue": [
-    {
-      "kind": "list",
-      "url": "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/318c1324-4.html",
-      "branch": "广东省分行",
-      "home": "https://guangzhou.pbc.gov.cn/",
-      "daily": true
-    },
-    {
-      "url": "https://haikou.pbc.gov.cn/haikou/132982/133000/133007/5485282/2026122109415579267/index.html",
-      "day": "2026-12-21",
-      "title": "中国人民银行三亚市分行行政处罚决定信息公示表（三亚银罚决字〔2026〕1号）",
-      "kind": "notice",
-      "branch": "海南省分行",
-      "home": "https://haikou.pbc.gov.cn/",
-      "refresh": true
-    },
-    {
-      "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/5525128/2026122415041125246/index.html",
-      "day": "2026-12-24",
-      "title": "中国人民银行江津分行行政处罚决定信息公示表（津银罚决字〔2026〕1号）",
-      "kind": "notice",
-      "branch": "重庆市分行",
-      "home": "https://chongqing.pbc.gov.cn/",
-      "refresh": true
-    },
-    {
-      "kind": "list",
-      "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-4.html",
-      "branch": "重庆市分行",
-      "home": "https://chongqing.pbc.gov.cn/",
-      "daily": true
-    },
-    {
-      "url": "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/5508280/2026121818120814205/index.html",
-      "day": "2026-12-18",
-      "title": "中国人民银行温州市分行行政处罚决定信息公示表（温银罚决字〔2026〕4-5号）",
-      "kind": "notice",
-      "branch": "浙江省分行",
-      "home": "https://hangzhou.pbc.gov.cn/",
-      "refresh": true
-    },
-    {
-      "kind": "list",
-      "url": "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/16331-5.html",
-      "branch": "浙江省分行",
-      "home": "https://hangzhou.pbc.gov.cn/",
-      "daily": true
-    }
-  ],
+  "queue": [],
   "done": {
     "https://shanghai.pbc.gov.cn/fzhshanghai/113577/114832/114918/2026090417031062884/index.html": {
       "branch": "上海市分行",
@@ -6496,21 +6447,21 @@
     "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/c2687893-4.html": "2026-12-04",
     "https://jinan.pbc.gov.cn/jinan/120967/120985/120994/2b699a45-2.html": "2026-12-21",
     "https://changsha.pbc.gov.cn/changsha/130011/130029/130036/673d1db2-2.html": "2026-12-04",
-    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/318c1324-4.html": "2026-12-24",
-    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-4.html": "2026-12-24",
+    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/318c1324-4.html": "2026-12-25",
+    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-4.html": "2026-12-25",
     "https://chengdu.pbc.gov.cn/chengdu/129320/129341/129350/18150-2.html": "2026-12-21",
     "https://guiyang.pbc.gov.cn/guiyang/113288/113306/113313/6cf9f205-4.html": "2026-12-02",
     "https://kunming.pbc.gov.cn/kunming/133736/133760/133767/41068025-2.html": "2026-12-04",
     "https://shanghai.pbc.gov.cn/fzhshanghai/113577/114832/114918/14681-5.html": "2026-12-04",
-    "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/703d6224-2.html": "2026-12-24",
+    "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/703d6224-2.html": "2026-12-25",
     "https://nanchang.pbc.gov.cn/nanchang/132372/132390/132397/c2687893-5.html": "2026-11-29",
-    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/20713-2.html": "2026-12-24",
-    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-5.html": "2026-12-24",
+    "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/20713-2.html": "2026-12-25",
+    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-5.html": "2026-12-25",
     "https://guiyang.pbc.gov.cn/guiyang/113288/113306/113313/896d726d-2.html": "2026-12-04",
-    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-6.html": "2026-12-24",
-    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-7.html": "2026-12-24",
-    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/df5c1c03-2.html": "2026-12-24",
-    "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/16331-5.html": "2026-12-24"
+    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-6.html": "2026-12-25",
+    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-7.html": "2026-12-25",
+    "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/df5c1c03-2.html": "2026-12-25",
+    "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/16331-5.html": "2026-12-25"
   },
   "failures": {},
   "discovery_seen": {
@@ -6690,9 +6641,9 @@
         "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/index.html"
       ],
       "parsedNotices": 63,
-      "pendingTasks": 2,
+      "pendingTasks": 0,
       "failedTasks": 0,
-      "historyComplete": false
+      "historyComplete": true
     },
     "安徽省分行": {
       "directoryStatus": "verified",
@@ -6770,9 +6721,9 @@
         "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/index.html"
       ],
       "parsedNotices": 52,
-      "pendingTasks": 1,
+      "pendingTasks": 0,
       "failedTasks": 0,
-      "historyComplete": false
+      "historyComplete": true
     },
     "广西壮族自治区分行": {
       "directoryStatus": "verified",
@@ -6790,9 +6741,9 @@
         "https://haikou.pbc.gov.cn/haikou/132982/133000/133007/index.html"
       ],
       "parsedNotices": 21,
-      "pendingTasks": 1,
+      "pendingTasks": 0,
       "failedTasks": 0,
-      "historyComplete": false
+      "historyComplete": true
     },
     "重庆市分行": {
       "directoryStatus": "verified",
@@ -6800,9 +6751,9 @@
         "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/index.html"
       ],
       "parsedNotices": 78,
-      "pendingTasks": 2,
+      "pendingTasks": 0,
       "failedTasks": 0,
-      "historyComplete": false
+      "historyComplete": true
     },
     "四川省分行": {
       "directoryStatus": "verified",
@@ -6945,9 +6896,9 @@
       "historyComplete": true
     }
   },
-  "updated_at": "2026-12-25T17:20:44+08:00",
+  "updated_at": "2026-12-25T17:30:17+08:00",
   "pause_reason": null,
-  "requestClock": 1798190442.468561,
+  "requestClock": 1798191017.7795787,
   "pageFingerprints": {
     "77eafe10a2f9cd308f28d42fafb25556ac363d485149dfecae527603e7754ff5": {
       "url": "https://shenyang.pbc.gov.cn/shenyfh/108074/108127/108208/9b97ac7e-2.html",
@@ -8543,11 +8494,11 @@
     },
     "7900ddaa48e6d41806a0b8ca440afc824ce13a31af4f9906d632bd76c8658bcc": {
       "url": "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/16331-5.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "64e039ce80cfb8d53853c21468a4e68f76cd54874b57d86576f7da9a26e2ec06": {
       "url": "https://hangzhou.pbc.gov.cn/hangzhou/125268/125286/125293/703d6224-2.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "1c5e39bb56dc8ba671d0a444666316f7ab8f187081c6379cf0404a4a44c5871f": {
       "url": "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/index.html",
@@ -8651,11 +8602,11 @@
     },
     "55ba17eec7e9d23a29a8638681440279e44cfccb50d1457afff176bf47ae4ed0": {
       "url": "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/318c1324-4.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "4e44df2cd3ce85611376a1cec6e6514a7596e5246ec21a5a29ee9966c04836d7": {
       "url": "https://guangzhou.pbc.gov.cn/guangzhou/129142/129159/129166/20713-2.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "0568d20db76b53e3c83278881bca464d4097f8f3e3ab475665065fdc58fc95e4": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/index.html",
@@ -8671,23 +8622,23 @@
     },
     "1a53c49f742351ea51e95d7fb8614d198f2a6e20594f04ffb14925430a6b2773": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-4.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "47037bc7f04554d42949ab275bf6653be4a2b4d970ee8663e3fd48368ea4d375": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-5.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "2f90b5915b7c4ff6fbbe6ae02c204a079a47392a002ac18c23a703ebb888a384": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-6.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "56a7d7af19f46137b0d3b76064ca6256755368f8c333e3f17d4b6366a99f16aa": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/0f42a2da-7.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "f01d5e9ae2d93f20e024e6a811ba9fc8d7aa469abd3bc65b66ceeec92d83a175": {
       "url": "https://chongqing.pbc.gov.cn/chongqing/107680/107897/107909/df5c1c03-2.html",
-      "day": "2026-12-24"
+      "day": "2026-12-25"
     },
     "4c442b690c31a19f9b7701140891034d7e3b53e2bafa0ba2b07e1ad7128bb924": {
       "url": "https://nanjing.pbc.gov.cn/nanjing/117542/117560/117567/12561-3.html",
@@ -8698,7 +8649,7 @@
       "day": "2026-12-25"
     }
   },
-  "completedTasks": 5209,
+  "completedTasks": 5230,
   "excluded": {
     "https://changsha.pbc.gov.cn/changsha/130011/130029/130036/5492109/2026112018494381325/index.html": {
       "reason": "银行账户业务许可",
