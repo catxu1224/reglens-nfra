@@ -864,7 +864,29 @@ function renderReportingDirectories(nodes) {
       ? '<p>没有符合此标签的资料。</p>' : '<p>本目录暂无已发布资料。</p>');
 }
 
+const ybtStudy = {
+  kind: 'topic', id: 'ybt-3', title: '一表通3.0制度研究',
+  data: {
+    category: '监管报送 · 交互式专题',
+    summary: '对照一表通资源层 2.0 正式版与 3.0 征求意见稿，查看表级修订、拆分合并及字段血缘，支持筛选和导出。',
+  },
+};
+
 async function renderWiki(nodes) {
+  if (view === 'topic') {
+    if (requestedId === ybtStudy.id) {
+      document.title = ybtStudy.title + '｜RegWiki';
+      workspace.innerHTML = `<header class="topbar"><div>
+        <a href="${wikiUrl('topic')}">← 专题研究</a>
+        <h1>${escape(ybtStudy.title)}</h1>
+      </div></header>
+      <iframe title="${escape(ybtStudy.title)}" src="/regwiki-ybt3.html"
+        sandbox="allow-scripts allow-downloads"
+        style="display:block;width:100%;height:max(65dvh,calc(100dvh - 200px));border:0;border-radius:12px"></iframe>`;
+      return;
+    }
+    nodes = [ybtStudy, ...nodes.filter(node => node.id !== ybtStudy.id)];
+  }
   if (view === 'reporting') return renderReportingDirectories(nodes);
   if (view === 'home') return renderAssistant(nodes);
   if (view === 'saved') {

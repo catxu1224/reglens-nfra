@@ -62,6 +62,7 @@ scripts/smoke-report.mjs
 !regwiki-reading.mjs
 !reporting-directories.mjs
 
+!regwiki-ybt3.html
 !regwiki-viewer.html
 !regwiki-viewer.js
 !regwiki-viewer.css
