@@ -251,7 +251,87 @@ function openPdfAnchor() {
   if (/^#page-\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 
-async function pdf() {
+async function pdf(meta) {
+  const count = meta.pageCount || (await json(api + '/preview?page=1')).pageCount;
+  let page = Math.min(count, Number(/^#page-(\d+)$/.exec(location.hash)?.[1]) || 1);
+  let zoom = 1;
+  const toggle = document.createElement('button');
+  actions.prepend(toggle);
+  function layout() {
+    toggle.textContent = '文字阅读';
+    document.body.classList.add('page-mode');
+    host.innerHTML = `<div class="paper-tools">
+      <button id="prior">上一页</button>
+      <label><input aria-label="页码" type="number" min="1" max="${count}"> / ${count}</label>
+      <button id="following">下一页</button>
+      <button id="smaller" aria-label="缩小">−</button><output></output><button id="larger" aria-label="放大">＋</button>
+      <button id="width">适合宽度</button><button id="fit">整页</button>
+    </div><div class="paper-stage" tabindex="0"><p role="status"></p><img hidden></div>`;
+    const get = selector => host.querySelector(selector);
+    const stage = get('.paper-stage'), status = get('p'), image = get('img'), input = get('input');
+    function scale(value) {
+      zoom = Math.min(3, Math.max(0.1, value));
+      image.style.width = 100 * zoom + '%';
+      get('output').textContent = Math.round(100 * zoom) + '%';
+      get('#smaller').disabled = zoom <= 0.1;
+      get('#larger').disabled = zoom >= 3;
+    }
+    function show(n) {
+      page = Math.max(1, Math.min(count, Math.round(n) || page));
+      input.value = page;
+      get('#prior').disabled = page === 1;
+      get('#following').disabled = page === count;
+      image.hidden = true;
+      status.textContent = '正在加载第 ' + page + ' 页…';
+      image.alt = meta.title + ' · 第 ' + page + ' 页';
+      image.onload = () => {
+        status.textContent = '';
+        image.hidden = false;
+        stage.scrollTo(0, 0);
+      };
+      image.onerror = () => {
+        status.textContent = '本页暂时无法显示，可切换到文字阅读。 ';
+        const retry = document.createElement('button');
+        retry.textContent = '重试';
+        retry.onclick = () => show(page);
+        status.append(retry);
+      };
+      image.src = api + '/page?page=' + page;
+    }
+    input.onchange = () => show(input.valueAsNumber);
+    input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
+    get('#prior').onclick = () => show(page - 1);
+    get('#following').onclick = () => show(page + 1);
+    get('#smaller').onclick = () => scale(zoom - .2);
+    get('#larger').onclick = () => scale(zoom + .2);
+    get('#width').onclick = () => scale(1);
+    get('#fit').onclick = () => {
+      if (image.naturalHeight) scale(Math.min(1, (stage.clientHeight - 32) * image.naturalWidth / image.naturalHeight / (stage.clientWidth - 32)));
+    };
+    stage.onkeydown = e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') show(page + (e.key === 'ArrowRight' ? 1 : -1));
+    };
+    scale(zoom);
+    show(page);
+    toggle.onclick = async () => {
+      toggle.disabled = true;
+      try {
+        await pdfText();
+        document.body.classList.remove('page-mode');
+        toggle.textContent = 'PDF 原版';
+        toggle.onclick = layout;
+        document.getElementById('page-' + page)?.scrollIntoView();
+      } catch {
+        status.textContent = '文字版加载失败，请稍后再试。';
+      } finally {
+        toggle.disabled = false;
+      }
+    };
+  }
+  layout();
+}
+
+async function pdfText() {
   const data = await json(api + '/preview?continuous=1');
   const headings = data.headings.map(entry => ({ ...entry, href: '#page-' + entry.page }));
   readingPane(headings, data.pages.some(p => p.text.trim())
@@ -357,7 +437,7 @@ try {
       name(meta.title || meta.filename);
       actions.innerHTML = link(downloadRequestUrl(id), '获取原件下载权限', true);
       if (meta.format === 'xlsx') await workbook();
-      else if (meta.format === 'pdf') await pdf();
+      else if (meta.format === 'pdf') await pdf(meta);
       else await textDocument();
     } else await catalogDocument();
   }

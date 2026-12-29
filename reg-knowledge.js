@@ -97,9 +97,9 @@ function cards(nodes, graph = false) {
     const previewable = !graph && ['document', 'report'].includes(node.kind);
     const openFile = previewable && view === 'reporting';
     return `<article class="panel knowledge-panel"><p>${escape(metadata)}</p>
-      <h3><a href="${graph ? wikiUrl('graph', node.id) : openFile ? viewerUrl(node.id) : linkFor(node)}"${openFile ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(node.title)}</a></h3>
+      <h3><a href="${graph ? wikiUrl('graph', node.id) : openFile ? viewerUrl(node.id) : linkFor(node)}">${escape(node.title)}</a></h3>
       ${previewable ? openFile ? `<p><a href="${linkFor(node)}">资料详情</a></p>`
-        : `<p><a href="${viewerUrl(node.id)}" target="_blank" rel="noopener noreferrer">新窗口打开文件</a></p>` : ''}
+        : `<p><a href="${viewerUrl(node.id)}">在线预览</a></p>` : ''}
       ${reportingTagBadges(data)}
       <p>${escape(data.summary || data.definition || data.description || data.issuing_agency || data.frequency || '')}</p></article>`;
   }).join('')}</div>` : empty;
@@ -177,7 +177,7 @@ function detail(node, graph, corpus, workbook) {
     .map(([key, label]) => `<dt>${label}</dt><dd>${escape(key === 'regulator' ? regulators[data[key]] || data[key] : data[key])}</dd>`).join('');
   return `<p><a href="${wikiUrl(node.kind)}">返回${labels[node.kind]}</a></p>
     ${heading(node.title, data.summary || data.description || labels[node.kind])}
-    ${['document', 'report'].includes(node.kind) ? `<p><a href="${viewerUrl(node.id)}" target="_blank" rel="noopener noreferrer">新窗口打开文件</a></p>` : ''}${note}
+    ${['document', 'report'].includes(node.kind) ? `<p><a href="${viewerUrl(node.id)}">在线预览</a></p>` : ''}${note}
     <div class="knowledge-columns">
       <section class="panel knowledge-panel"><h2>资料详情</h2>${metadata ? `<dl>${metadata}</dl>` : ''}
         ${directory ? `<p>报送体系目录 <a href="${reportingUrl(directory.id)}">${escape(directory.title)}</a></p>` : ''}
@@ -316,6 +316,81 @@ function addCorrection(node) {
     }
   });
   workspace.querySelector('.knowledge-columns section').append(panel);
+}
+
+function bindFileTabs() {
+  const bar = document.querySelector('#fileTabs');
+  const desk = bar.parentElement;
+  const back = document.querySelector('#returnToWiki');
+  const files = new Map();
+  let current = null;
+  let originY = 0;
+  let originLink;
+
+  function activate(tab) {
+    if (!current && tab) originY = window.scrollY - bar.offsetHeight;
+    current = tab;
+    bar.hidden = !files.size;
+    workspace.hidden = !!tab;
+    desk.classList.toggle('viewing-file', !!tab);
+    for (const entry of files.values()) {
+      entry.frame.hidden = entry !== tab;
+      entry.button.setAttribute('aria-pressed', String(entry === tab));
+    }
+    if (tab) {
+      window.scrollTo(0, 0);
+      tab.button.focus({ preventScroll: true });
+      tab.button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else {
+      window.scrollTo(0, Math.max(0, originY + bar.offsetHeight));
+      originLink?.focus({ preventScroll: true });
+    }
+  }
+  back.onclick = () => { if (current) activate(null); };
+  workspace.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || url.pathname !== '/regwiki/viewer' || !url.searchParams.has('id')) return;
+    event.preventDefault();
+    originLink = link;
+    const key = url.href;
+    if (files.has(key)) return activate(files.get(key));
+    const label = link.closest('article')?.querySelector('h3')?.textContent ||
+      workspace.querySelector('h1')?.textContent || '文件预览';
+    const item = document.createElement('span');
+    const button = document.createElement('button');
+    const close = document.createElement('button');
+    const frame = document.createElement('iframe');
+    frame.className = 'wiki-file-frame';
+    frame.title = button.title = button.textContent = label;
+    close.textContent = '×';
+    close.title = '关闭 ' + label;
+    close.setAttribute('aria-label', close.title);
+    const tab = { frame, button };
+    button.onclick = () => activate(tab);
+    close.onclick = () => {
+      files.delete(key);
+      frame.remove();
+      item.remove();
+      if (current === tab) activate(null);
+      else if (!files.size) bar.hidden = true;
+    };
+    frame.onload = () => {
+      const title = frame.contentDocument?.getElementById('fileTitle')?.textContent;
+      if (title && title !== '文件预览') {
+        frame.title = button.title = button.textContent = title;
+        close.title = '关闭 ' + title;
+        close.setAttribute('aria-label', close.title);
+      }
+    };
+    frame.src = url.href;
+    item.append(button, close);
+    files.set(key, tab);
+    bar.append(item);
+    desk.append(frame);
+    activate(tab);
+  });
 }
 
 function selectWikiMenu() {
@@ -1135,6 +1210,7 @@ async function renderInsight(nodes) {
 
 if (product === 'wiki') {
   selectWikiMenu();
+  bindFileTabs();
   const toggle = document.querySelector('#wikiNavToggle');
   if (toggle && view === 'home') {
     toggle.hidden = false;

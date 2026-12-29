@@ -341,3 +341,17 @@
 .knowledge-main .pdf-layout-toggle { color: var(--green); background: #f3f8f4; font-size: 12px; margin-bottom: 10px; }
 .knowledge-main .pdf-flow { color: var(--ink); line-height: 1.95; font-size: 15px; overflow-wrap: anywhere; width: 100%; }
 .knowledge-main:has(.pdf-article) { max-width: none; }
+
+.wiki-desk { min-width:0; }
+.wiki-desk.viewing-file { padding:0; display:flex; flex-direction:column; height:calc(100dvh - var(--reg-header-height)); }
+#fileTabs:not([hidden]) { display:flex; gap:5px; overflow-x:auto; background:#f3f6f1; padding:6px; position:sticky; top:var(--reg-header-height); z-index:15; flex:none; }
+#fileTabs span { display:flex; min-width:0; flex:none; background:white; border-radius:7px; }
+#fileTabs button { font:inherit; font-size:13px; color:#20543b; background:transparent; border:0; cursor:pointer; white-space:nowrap; padding:9px 12px; border-radius:6px; }
+#fileTabs span button:first-child { max-width:min(44vw,280px); text-overflow:ellipsis; overflow:hidden; }
+#fileTabs span button:last-child { font-size:19px; line-height:1; }
+#fileTabs button:hover, #fileTabs button[aria-pressed=true], #fileTabs #returnToWiki { background:#dcefe5; }
+#fileTabs #returnToWiki { position:sticky; left:0; font-weight:600; }
+.wiki-file-frame { border:0; width:100%; flex:1; min-height:0; }
+@media(max-width:700px) {
+  .app-shell:has(.viewing-file) .knowledge-sidebar { display:none; }
+}

@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/styles.css?v=3" />
   <link rel="stylesheet" href="/overrides.css?v=23" />
   <link rel="stylesheet" href="/reg-series.css?v=5" />
-  <link rel="stylesheet" href="/reg-knowledge.css?v=20" />
+  <link rel="stylesheet" href="/reg-knowledge.css?v=21" />
 </head>
 <body class="reg-dashboard">
   <header class="reg-header">
@@ -59,7 +59,9 @@
         <a class="nav-item" href="/regwiki/admin"><span aria-hidden="true">▦</span>管理后台</a>
       </nav>
     </aside>
-    <main class="main-content knowledge-main" id="knowledgeWorkspace" data-product="wiki">
+    <div class="main-content wiki-desk">
+    <nav id="fileTabs" aria-label="已打开的资料" hidden><button type="button" id="returnToWiki">返回原页面</button></nav>
+    <main class="knowledge-main" id="knowledgeWorkspace" data-product="wiki">
       <header class="topbar">
         <div>
           <p class="eyebrow">REGWIKI</p>
@@ -68,7 +70,8 @@
         </div>
       </header>
     </main>
+    </div>
   </div>
-  <script type="module" src="/reg-knowledge.js?v=32"></script>
+  <script type="module" src="/reg-knowledge.js?v=33"></script>
 </body>
 </html>

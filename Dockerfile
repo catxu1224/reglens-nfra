@@ -7,7 +7,7 @@ ENV PORT=8080
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY requirements-regwiki.txt ./
-RUN apk add --no-cache python3 \
+RUN apk add --no-cache python3 poppler-utils font-noto-cjk \
     && apk add --no-cache --virtual .python-build py3-pip \
     && python3 -m venv /opt/regwiki-python \
     && /opt/regwiki-python/bin/pip install --no-cache-dir -r requirements-regwiki.txt \

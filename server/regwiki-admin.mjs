@@ -1,7 +1,33 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { indexRegWikiImport, parseUpload } from './regwiki-parser.mjs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import express from 'express';
 import { reportingDirectoryById, reportingFileTagNames } from '../reporting-directories.mjs';
+
+const renderPage = promisify(execFile);
+let activeRenders = 0;
+
+// Keep original files behind the existing grant. Only rasterize one published page per request.
+async function pdfPage(file, page, res) {
+  requireCondition(/^[1-9]\d{0,2}$/.test(page) && Number(page) <= Math.min(150, file.summary?.pages || 150),
+    400, '页码超出范围。');
+  requireCondition(activeRenders < 3, 429, '预览繁忙，请稍后重试。');
+  activeRenders++;
+  try {
+    const job = renderPage('pdftoppm', ['-singlefile', '-f', page, '-l', page, '-scale-to', '2300',
+      '-jpeg', '-jpegopt', 'quality=92', '-'], { encoding: 'buffer', timeout: 15000, maxBuffer: 10 * 1024 * 1024 });
+    job.child.stdin.on('error', () => {});
+    job.child.stdin.end(file.source);
+    const { stdout } = await job;
+    if (stdout[0] !== 255 || stdout[1] !== 216) throw new Error();
+    return res.set('X-Content-Type-Options', 'nosniff').type('image/jpeg').send(stdout);
+  } catch {
+    return res.status(422).json({ error: '此页暂时无法渲染。' });
+  } finally {
+    activeRenders--;
+  }
+}
 
 const kinds = new Set(['document', 'system', 'report', 'metric', 'term', 'constraint', 'framework', 'quality', 'annual', 'institution', 'topic']);
 const correctionCategories = new Set(['内容错误', '资料过期', '来源错误', '补充建议']);
@@ -160,19 +186,24 @@ export function createRegWikiRouter(pool, { adminKey = process.env.REGWIKI_ADMIN
 
   async function serveFile(req, res) {
     const { id, action } = req.params;
-    if (!pool || !validId(id) || (action && !['preview', 'download', 'original'].includes(action))) return res.sendStatus(404);
+    if (!pool || !validId(id) || (action && !['preview', 'download', 'original', 'page'].includes(action))) return res.sendStatus(404);
     if (['original', 'download'].includes(action)) {
       requireCondition(await allowOriginalDownload(pool, req, id), 403, '下载原件需要管理员授权。');
     }
     const { rows: [file] } = await pool.query(`
-      SELECT i.filename, n.title${action ? ', i.source' : ''}
+      SELECT i.filename, i.summary, n.title${action ? ', i.source' : ''}
       FROM regwiki_imports i JOIN reg_knowledge_nodes n ON n.id = i.draft_id
       WHERE n.id = $1 AND n.publication_status = 'published' AND i.status = 'succeeded'
       ORDER BY i.created_at DESC LIMIT 1`, [id]);
     if (!file || (req.method === 'POST' && action !== 'preview')) return res.sendStatus(404);
     const format = file.filename.split('.').at(-1).toLowerCase();
     if (!Object.hasOwn(importKinds, format)) return res.sendStatus(404);
-    if (!action) return res.json({ filename: file.filename, title: file.title, format });
+    if (!action) return res.json({ filename: file.filename, title: file.title, format,
+      pageCount: format === 'pdf' ? file.summary?.pages : undefined });
+    if (action === 'page') {
+      if (format !== 'pdf' || typeof req.query.page !== 'string') return res.sendStatus(404);
+      return pdfPage(file, req.query.page, res);
+    }
     if (action === 'original') {
       if (format !== 'pdf') return res.sendStatus(404);
       return res.set('X-Content-Type-Options', 'nosniff').set('Content-Security-Policy', "sandbox; default-src 'none'")
