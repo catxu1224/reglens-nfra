@@ -54,12 +54,12 @@
   "failures": {
     "1285195": {
       "error": "{\"doc_id\": \"1285195\", \"attachments\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1285195.doc\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1285195.pdf\"], \"errors\": [\"https://www.nfra.gov.cn/chinese/OFFICE/DOC/1285195.doc: No penalty table (scanned documents may require OCR)\", \"https://www.nfra.gov.cn/chinese/OFFICE/PDF/1285195.pdf: No penalty table (scanned documents may require OCR)\"]}",
-      "last_attempt": "2027-01-01",
+      "last_attempt": "2027-01-02",
       "parser_version": "2026-12-24.1"
     },
     "1285135": {
       "error": "Duplicate keys inside notice",
-      "last_attempt": "2027-01-01",
+      "last_attempt": "2027-01-02",
       "parser_version": "2026-12-24.1"
     }
   },
@@ -2366,7 +2366,7 @@
     }
   },
   "pause_reason": null,
-  "updated_at": "2027-01-01T19:55:24+08:00",
+  "updated_at": "2027-01-02T15:58:21+08:00",
   "retryablePending": 0,
   "excluded": {
     "1281822": {
